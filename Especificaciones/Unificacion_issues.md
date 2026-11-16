@@ -4,6 +4,11 @@
 > GitHub `SilvioAlfredo/Proyecto_AlLado` (38 issues), código actual y
 > `hg log` (82 changesets). Las 15 issues `HU-*` de GitHub **no corresponden**
 > a las HU documentadas (ver §1).
+>
+> **Nota (auditoría 16/11/2026):** las cifras de issues divergen entre documentos.
+> `Issues_Backlog.md` enumera 28 issues `AL-*` (P0/P1/P2/P3); este documento habla de
+> 38 issues de GitHub. Si se consideran también los issues `GH-*` del repositorio, el
+> total asciende a ~57. Unificar la numeración antes del próximo corte.
 
 ## 1. Diagnóstico de GitHub
 

@@ -4,7 +4,11 @@
 
 ## **1\. Registro**
 
-Creación de cuentas mediante un teléfono o formulario. 
+Creación de cuentas mediante un teléfono o formulario.
+
+> **Nota (auditoría 16/11/2026):** RF-01 promete verificación por SMS en < 60 s y que el registro
+> no se consolide hasta verificar el token. El código no envía SMS/email y consolida el registro de
+> inmediato (el token se devuelve en la respuesta). Se considera aspiracional. 
 
 ---
 

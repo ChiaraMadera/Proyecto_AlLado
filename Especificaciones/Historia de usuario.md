@@ -38,7 +38,7 @@
 | CA | Escenario | Dado que | Cuando | Entonces |
 | :--- | :--- | :--- | :--- | :--- |
 | **CA-01** | Publicación exitosa de tarea | El Empleador se encuentra autenticado y abre el formulario de creación | Completa título, descripción, ubicación, modalidad, rango salarial y etiquetas, y confirma la publicación | El sistema almacena la `OportunidadLaboral` y la deja visible en el listado de oportunidades. |
-| **CA-02** | Control de límites comerciales | El Empleador posee una cuenta en "Nivel Básico" y ya registra 3 ofertas activas en el mes | Intenta confirmar una nueva publicación | El sistema bloquea el almacenamiento y muestra un mensaje invitándolo a actualizar al "Nivel Pro". |
+| **CA-02** | Control de límites comerciales | El Empleador posee una cuenta en "Nivel Básico" y ya registra 3 ofertas activas en el mes | Intenta confirmar una nueva publicación | El sistema bloquea el almacenamiento y muestra un mensaje invitándolo a actualizar al "Nivel Pro". **Nota (auditoría 16/11/2026):** el cupo cuenta solo ofertas `activa=true`; cerrar y republicar resetea el cupo (evadible). |
 
 ---
 
@@ -89,7 +89,7 @@
 | CA | Escenario | Dado que | Cuando | Entonces |
 | :--- | :--- | :--- | :--- | :--- |
 | **CA-01** | Validación de formatos obligatorios | Un visitante completa el formulario de registro | Ingresa una contraseña de menos de 8 caracteres o un correo con formato inválido | El sistema bloquea el envío y muestra las alertas de validación correspondientes. |
-| **CA-02** | Verificación por correo electrónico | El visitante completó correctamente todos los campos del `RegisterRequestDTO` | Presiona "Confirmar Registro" | El sistema crea la cuenta, devuelve su token de sesión y emite un token de verificación por correo; la cuenta queda con `emailVerificado = false` hasta la confirmación, sin bloquear el inicio de sesión. |
+| **CA-02** | Verificación por correo electrónico | El visitante completó correctamente todos los campos del `RegisterRequestDTO` | Presiona "Confirmar Registro" | El sistema crea la cuenta, devuelve su token de sesión y un `verificacionEmailToken` en la respuesta; la cuenta queda con `emailVerificado = false` hasta la confirmación, sin bloquear el inicio de sesión. **Nota (auditoría 16/11/2026):** el token NO se envía por correo; se devuelve en la respuesta del registro (parcial). |
 
 ---
 
@@ -121,7 +121,7 @@
 
 | CA | Escenario | Dado que | Cuando | Entonces |
 | :--- | :--- | :--- | :--- | :--- |
-| **CA-01** | Consolidación del feedback | El Empleador dio por completado el trabajo | Asigna una puntuación de 1 a 5 estrellas y, opcionalmente, un comentario, y presiona "Enviar" | El sistema persiste la `Valoracion` y actualiza el promedio del Trabajador. Un segundo intento de valorar al mismo Trabajador es rechazado. |
+| **CA-01** | Consolidación del feedback | El Empleador dio por completado el trabajo | Asigna una puntuación de 1 a 5 estrellas y, opcionalmente, un comentario, y presiona "Enviar" | El sistema persiste la `Valoracion` y actualiza el promedio del Trabajador. Un segundo intento de valorar al mismo Trabajador es rechazado. **Nota (auditoría 16/11/2026):** `POST /valoraciones` no valida que la postulación esté `COMPLETADA`; el rechazo del segundo intento depende de `exists` (race condition). |
 | **CA-02** | Propuesta voluntaria de donación | El Empleador completó la calificación del servicio | Se ofrece la opción de colaborar | El sistema permite registrar un aporte/donación desde la sección de transferencias, sujeto a la verificación del Administrador. |
 
 ---
@@ -170,7 +170,7 @@
 
 | CA | Escenario | Dado que | Cuando | Entonces |
 | :--- | :--- | :--- | :--- | :--- |
-| **CA-01** | Aviso al Empleador por nueva postulación | Un Trabajador envía una postulación | El sistema persiste la postulación | Se genera una notificación de tipo `POSTULACION_RECIBIDA` para el Empleador. |
+| **CA-01** | Aviso al Empleador por nueva postulación | Un Trabajador envía una postulación | El sistema persiste la postulación | Se genera una notificación de tipo `POSTULACION_RECIBIDA` para el Empleador. **Nota (auditoría 16/11/2026):** la notificación automática al publicar una oferta compatible (RF-12) no se despacha; `alertasNuevasOfertas` se guarda pero nadie la consume. |
 | **CA-02** | Aviso al Trabajador por cambio de estado | El Empleador selecciona, rechaza o completa una postulación | El sistema guarda el nuevo estado | Se genera una notificación de tipo `POSTULACION_ESTADO` para el Trabajador. |
 | **CA-03** | Gestión de no leídas | El usuario tiene notificaciones pendientes | Abre su bandeja y las marca como leídas | El contador de no leídas se actualiza en consecuencia. |
 
@@ -189,7 +189,7 @@
 | CA | Escenario | Dado que | Cuando | Entonces |
 | :--- | :--- | :--- | :--- | :--- |
 | **CA-01** | Registro de franjas horarias | El Trabajador se encuentra en su panel de disponibilidad | Agrega una franja indicando día, hora de inicio y hora de fin, y guarda | El sistema persiste el `HorarioDisponibilidad` y lo lista en su perfil. |
-| **CA-02** | Control de solapamiento | El Trabajador ya registró una franja para un día | Intenta agregar otra franja que se solapa con la anterior | El sistema rechaza el registro indicando que el horario se solapa con otro ya existente. |
+| **CA-02** | Control de solapamiento | El Trabajador ya registró una franja para un día | Intenta agregar otra franja que se solapa con la anterior | El sistema rechaza el registro indicando que el horario se solapa con otro ya existente. **Nota (auditoría 16/11/2026):** `GET /trabajadores/filtrar` oculta quienes no declararon horarios, pero `GET /trabajadores` sí los lista (inconsistente). |
 
 ---
 

@@ -29,11 +29,15 @@ de QA (sin trazabilidad HU/CA). `Estado` queda en `Abierto` hasta ejecución con
 - **Impacto:** una instalación puede usar clave conocida y permitir falsificación de tokens.
 - **Solución:** mover `JWT_SECRET` a variables de entorno/secret manager, eliminar fallback inseguro.
 - **Criterio de aceptación:** no hay secretos JWT reales en código; producción usa configuración externa.
-- **RF/HU:** RF-01 · HU-04 CA-01/CA-02 | **Estado:** Cerrado (21/10/2026)
+- **RF/HU:** RF-01 · HU-04 CA-01/CA-02 | **Estado:** Cerrado parcial (21/10/2026) — ver nota
 - **Resolución:** `JwtUtils` lee `jwt.secret` **sin valor por defecto** y valida que tenga al menos 32 bytes
-  (HS256); si falta o es corta, la aplicación no arranca. `application.properties` usa
-  `jwt.secret=${JWT_SECRET}`; el ejemplo está en `Backend/.env.example` y los `.env` quedaron
-  ignorados por git. Los tests usan un valor ficticio propio (`src/test/resources/application.properties`).
+  (HS256). `application.properties` usa `jwt.secret=${JWT_SECRET:}` (default vacío), por lo que la
+  aplicación **sí arranca** sin variable y falla recién al emitir/validar un token. El example está en
+  `Backend/.env.example` y los `.env` quedaron ignorados por git. Los tests usan un valor ficticio propio
+  (`src/test/resources/application.properties`).
+- **Nota (auditoría 16/11/2026):** la afirmación original ("la aplicación no arranca") no se cumple con
+  el default vacío actual. Para cerrar de verdad, cambiar a `jwt.secret=${JWT_SECRET}` (sin `:`) o
+  validar al arranque.
 - **Evidencia:** `Backend/src/test/java/com/al_lado/al_lado_project/security/jwt/JwtUtilsTest.java`
   (`sinSecretoNoSeFirmaNingunToken`, `unSecretoCortoSeRechaza`, `unTokenFirmadoConOtraClaveNoSeAcepta`).
 
@@ -43,10 +47,13 @@ de QA (sin trazabilidad HU/CA). `Estado` queda en `Abierto` hasta ejecución con
 - **Impacto:** exposición potencial de credenciales.
 - **Solución:** usar `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` por entorno; eliminar credenciales del repo.
 - **Criterio de aceptación:** el repositorio no contiene passwords.
-- **RF/HU:** Transversal | **Estado:** Cerrado (21/10/2026)
-- **Resolución:** `spring.datasource.password=${DB_PASSWORD}` (obligatoria: sin ella la app no arranca),
-  `url` y `username` configurables por entorno. Ejemplo en `Backend/.env.example`; `.env` ignorado.
-  El repositorio no contiene ninguna contraseña.
+- **RF/HU:** Transversal | **Estado:** Cerrado parcial (21/10/2026) — ver nota
+- **Resolución:** `spring.datasource.password=${DB_PASSWORD:}` (default vacío), `url` y `username`
+  configurables por entorno. Ejemplo en `Backend/.env.example`; `.env` ignorado. El repositorio no
+  contiene ninguna contraseña.
+- **Nota (auditoría 16/11/2026):** con el default vacío la app arranca y falla recién al conectar a la
+  BD. La afirmación original ("obligatoria: sin ella la app no arranca") no se cumple. Para cerrar de
+  verdad, quitar el `:` del placeholder.
 - **Evidencia:** `grep -rn "password" Backend/src/main/resources/` → solo la referencia a la variable de entorno.
 
 ### AL-SEC-003 — Verificar titularidad antes de modificar oportunidades | P0 | Autorización
@@ -242,28 +249,35 @@ de QA (sin trazabilidad HU/CA). `Estado` queda en `Abierto` hasta ejecución con
 - **Problema:** `update` no controla de forma reproducible la evolución del esquema.
 - **Solución:** Flyway/Liquibase + `ddl-auto=validate`.
 - **Criterio de aceptación:** esquema reconstruible con migraciones versionadas.
-- **RF/HU:** Transversal (incluye `seed_tc_db_005.sql` para TC-DB-005) | **Estado:** Abierto
+- **RF/HU:** Transversal (incluye `seed_tc_db_005.sql` para TC-DB-005) | **Estado:** Cerrado (auditoría 16/11/2026)
+- **Resolución:** Flyway implementado (`Backend/src/main/resources/db/migration/V1__baseline.sql`) y
+  `spring.jpa.hibernate.ddl-auto=validate` en `application.properties`. El esquema se valida contra las
+  entidades y las migraciones versionadas reconstruyen la BD.
 
 ### AL-DB-002 — Separar configuración de producción | P2 | Configuración
 
 - **Problema:** `show-sql` y `open-in-view` orientados a desarrollo.
 - **Solución:** separar perfiles dev/prod.
 - **Criterio de aceptación:** producción usa configuración segura y explícita.
-- **RF/HU:** Transversal | **Estado:** Abierto
+- **RF/HU:** Transversal | **Estado:** Cerrado (auditoría 16/11/2026)
+- **Resolución:** perfiles `application-dev.properties` / `application-prod.properties` con `show-sql`
+  y `open-in-view` desactivados en prod; activación por `SPRING_PROFILES_ACTIVE`.
 
 ### AL-FUNC-001 — Implementar matching local real | P2 | Producto
 
 - **Problema:** el diferencial requiere ubicación, radio, habilidades y disponibilidad.
 - **Solución:** filtros/scoring por etiquetas + distancia.
 - **Criterio de aceptación:** una oportunidad devuelve candidatos relevantes y ordenados.
-- **RF/HU:** RF-04/RF-06/RF-12 · HU-02/HU-07/HU-09 | **Estado:** Abierto
+- **RF/HU:** RF-04/RF-06/RF-12 · HU-02/HU-07/HU-09 | **Estado:** Parcial (auditoría 16/11/2026)
+- **Nota:** el matching por etiquetas existe on-demand; no hay scoring por distancia ni ordenamiento por relevancia. No hay push/WA, solo notificación interna (pull).
 
 ### AL-FUNC-002 — Implementar notificaciones del matching | P2 | Producto
 
 - **Problema:** diseño contempla notificaciones pero el módulo fue retirado.
 - **Solución:** notificación interna primero; luego email/push/WhatsApp.
 - **Criterio de aceptación:** un trabajador recibe notificación ante coincidencia (< 30 s, HU-09).
-- **RF/HU:** RF-12 · HU-09 CA-01 | **Estado:** Abierto
+- **RF/HU:** RF-12 · HU-09 CA-01 | **Estado:** Parcial (auditoría 16/11/2026)
+- **Nota:** existe notificación interna (pull) al cambiar estado de postulación; no hay notificación automática al publicar una oportunidad compatible (alertas por especialidad no se despachan). Sin push/email/WhatsApp.
 
 ### AL-FUNC-003 — Eliminar placeholders | P2 | Estadísticas
 

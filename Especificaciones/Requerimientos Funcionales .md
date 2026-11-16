@@ -10,7 +10,7 @@
 | **Prioridad** | Alta (Must Have) |
 | **Actor / Fuente** | Visitante / Formulario de Registro (`UserRegistrationDTO`) |
 | **Restricciones de Datos** | • Correo electrónico: Debe cumplir con la estructura estándar ([ejemplo@dominio.com](mailto:ejemplo@dominio.com)).<br>• Teléfono: Formato numérico según código de país.<br>• Contraseña: Mínimo 8 caracteres, incluyendo al menos 1 letra mayúscula, 1 número y 1 carácter especial. |
-| **Criterio de Verificación** | Envío automatizado de un SMS o token de validación al número telefónico ingresado en un tiempo menor a 60 segundos. El registro no se consolidará en la base de datos hasta que el token sea verificado. |
+| **Criterio de Verificación** | *(Aspiracional — auditoría 16/11/2026)* Envío automatizado de un SMS o token de validación al número telefónico ingresado en un tiempo menor a 60 segundos. El registro no se consolidará en la base de datos hasta que el token sea verificado. **Realidad:** no hay envío de SMS/email; el token se devuelve en la respuesta del registro; el registro se consolida de inmediato. |
 
 ---
 
@@ -49,7 +49,7 @@
 | **Descripción** | El sistema **debe permitir** a un Empleador autenticado publicar una necesidad puntual o avería en el barrio, especificando una descripción del problema, etiquetas de la especialidad requerida y coordenadas geográficas. |
 | **Prioridad** | Alta (Must Have) |
 | **Actor / Fuente** | Empleador / Formulario de Tarea (`CreateTareaDTO`) / UC1 / Diagrama de Actividad |
-| **Criterio de Verificación** | Al confirmar la publicación, el sistema almacena la tarea en la base de datos en menos de 1 segundo e identifica en tiempo real a los trabajadores cuyas etiquetas de especialidad coincidan con la demanda para lanzar las alertas push/WA en un tiempo menor a 30 segundos. |
+| **Criterio de Verificación** | *(Aspiracional — auditoría 16/11/2026)* Al confirmar la publicación, el sistema almacena la tarea en la base de datos en menos de 1 segundo e identifica en tiempo real a los trabajadores cuyas etiquetas de especialidad coincidan con la demanda para lanzar las alertas push/WA en un tiempo menor a 30 segundos. **Realidad:** matching on-demand en memoria; sin push/WA ni despacho automático. |
 
 ---
 
@@ -62,7 +62,7 @@
 | **Descripción** | El sistema **debe permitir** al Empleador calificar un trabajo marcado como completado por parte del consumidor final, requiriendo de forma obligatoria una asignación de estrellas y una reseña escrita para construir la jerarquía de confianza vecinal. |
 | **Prioridad** | Alta (Must Have) |
 | **Actor / Fuente** | Empleador / Formulario de Feedback (`ValoracionDTO`) / UC5 / Diagrama de Secuencia |
-| **Criterio de Verificación** | Al guardar la reseña, el sistema debe ejecutar una tarea asíncrona que recalcule el "nivel de recomendación" general del trabajador e impacte su perfil en tiempo real, permitiendo además filtros de búsqueda basados en dicha métrica. |
+| **Criterio de Verificación** | *(Aspiracional — auditoría 16/11/2026)* Al guardar la reseña, el sistema debe ejecutar una tarea asíncrona que recalcule el "nivel de recomendación" general del trabajador e impacte su perfil en tiempo real, permitiendo además filtros de búsqueda basados en dicha métrica. **Realidad:** 0 usos de `@Async`/`@EventListener` en el backend; el recálculo es síncrono o no existe. |
 
 ---
 
@@ -114,7 +114,7 @@
 | **Descripción** | El sistema **debe calcular y desplegar** visualizaciones gráficas de datos de rendimiento diferenciados: métricas para el usuario (trabajos completados, ingresos mensuales acumulados) y para la administración (categorías más demandadas en el barrio). |
 | **Prioridad** | Media (Should Have) |
 | **Actor / Fuente** | Trabajador / Administrador / Dashboard Técnico (`EstadisticasDTO`) / UC9 |
-| **Criterio de Verificación** | Los datos numéricos expuestos en el frontend deben coincidir exactamente con las funciones de agregación (`SUM`, `COUNT`) ejecutadas sobre la base de datos de contratos. |
+| **Criterio de Verificación** | *(Aspiracional — auditoría 16/11/2026)* Los datos numéricos expuestos en el frontend deben coincidir exactamente con las funciones de agregación (`SUM`, `COUNT`) ejecutadas sobre la base de datos de contratos. **Realidad:** `ofertasPublicadas=0` y `ultimoLogin=null` son placeholders (AL-FUNC-003). |
 
 ---
 
@@ -153,7 +153,7 @@
 | **Descripción** | El sistema **debe despachar** alertas automáticas a los usuarios basadas estrictamente en las preferencias de configuración individuales introducidas por el usuario (ejemplo: “avisarme solo de trabajos de electricidad en mi zona”). |
 | **Prioridad** | Alta (Must Have) |
 | **Actor / Fuente** | Sistema AlLado / Panel de Preferencias / UC4 |
-| **Criterio de Verificación** | Despacho automatizado de notificaciones push o mensajes integrados en un tiempo menor a 30 segundos tras la creación del evento que dispare la condición configurada. |
+| **Criterio de Verificación** | *(Aspiracional — auditoría 16/11/2026)* Despacho automatizado de notificaciones push o mensajes integrados en un tiempo menor a 30 segundos tras la creación del evento que dispare la condición configurada. **Realidad:** solo notificación interna (pull); sin push. |
 
 ---
 
@@ -168,4 +168,9 @@
 | **Actor / Fuente** | Empleador / Trabajador / Módulo de Comunidad |
 | **Criterio de Verificación** | El sistema debe asociar cada entrada al área geográfica del usuario y renderizar los hilos de conversación de manera exclusiva para los vecinos pertenecientes a esa misma zona. |
 
-&nbsp;
+---
+
+> **Nota (auditoría 16/11/2026):** la numeración RF-11 (redes sociales) y RF-12 (notificaciones)
+> está invertida respecto a la devolución de QA, que las cita como Notificaciones/Dashboard.
+> `Testing.md` §6 mantiene el mapeo HU→TC auditable; revisar y unificar la numeración
+> antes del próximo corte.

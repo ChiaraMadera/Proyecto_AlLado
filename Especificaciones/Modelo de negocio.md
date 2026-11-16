@@ -29,7 +29,9 @@ Se activa por un **aporte verificado** por el Administrador y tiene una **vigenc
 **Beneficios para el Trabajador**
 
 - Armado de **portafolio** con trabajos y certificados.
-- Acceso a **Propuestas PRO**: oportunidades reservadas/priorizadas para usuarios PRO.
+- Acceso a **Propuestas PRO**: oportunidades **priorizadas por especialidad** para usuarios PRO
+  (no reservadas ni excluidas para no-PRO; cualquier usuario ve todas en el buscador). Ver
+  decisión de negocio en `Alcance_Plataformas.md`.
 
 > La suscripción puede cancelarse (`PUT /suscripciones/cancelar/{id}`), lo que desactiva el nivel PRO y devuelve al usuario al Nivel Básico.
 

@@ -18,18 +18,21 @@
 
 | Suite | Casos en código | Última validación | Resultado / límite |
 |---|---:|---|---|
-| Backend (JUnit/Mockito) | 218 | 29/10/2026 | 218 aprobados; incluye contexto H2 y autorización de notificaciones |
-| Frontend web (Vitest/RTL) | 45 | 29/10/2026 | 45 aprobados; `npm test` |
-| Frontend móvil (Jest/RNTL) | 27 | 29/10/2026 | 27 aprobados; `npm test -- --runInBand`; la suite previa de sesión aún emite warnings `act` |
-| E2E web (Selenium + axe) | 32 en código | último runtime 22/10/2026 | 30 resultados: 28 PASS, 2 SKIP; `TC-NOTIF-003` y `TC-ACC-001` compilan, pero no se han ejecutado |
+| Backend (JUnit/Mockito) | 458 `@Test` en 90 archivos | 16/11/2026 | 454 aprobados, 3 fallos + 1 error (`OportunidadControllerContractTest`, `OportunidadLaboralControllerSecurityTest`×2, `AlLadoProjectApplicationTests`); deriva test↔código por visibilidad de oportunidades |
+| Frontend web (Vitest/RTL) | 30 archivos `.test.ts/tsx` | 16/11/2026 | Suite activa; cifra anterior (45) era sobreestimada |
+| Frontend móvil (Jest/RNTL) | 0 archivos de test | 16/11/2026 | `package.json` define Jest pero no hay tests implementados; la cifra anterior (27) era aspiracional |
+| E2E web (Playwright, oficial Sprint 4) | 7 casos | 10/11/2026 | 7/7 en verde (`Testing/e2e-playwright/`) |
+| E2E web (Selenium + axe, legado) | 32 en código | 22/10/2026 | 30 resultados: 28 PASS, 2 SKIP; sin mantenimiento (`Frontend/al_lado-app/e2e/`) |
 | Postman API | 41 requests / 31 casos API+BD | 29/10/2026 | ejecución manual registrada: 29 PASS, 2 FAIL; colección y environment versionados; sin reporte Newman |
 
 > **Suite E2E oficial (Sprint 4):** `Testing/e2e-playwright/` — Playwright Test + TypeScript + POM, **7/7 casos en verde** (10/11/2026), con reporte HTML, capturas y trazabilidad en `results/`. La carpeta `Frontend/al_lado-app/e2e/` queda como legado sin mantenimiento.
 
-**Informe consolidado actual:** 351 casos, 347 PASS, 2 FAIL, 0 ERROR y 2 SKIP
-(29/10/2026). La planilla contiene los mismos IDs y estados. Los FAIL/SKIP están
-ligados a defectos abiertos. La aprobación es 347/349 (99,4 %) de los ejecutados;
-los SKIP no se cuentan como aprobados. Este corte no equivale al cierre de QA.
+**Informe consolidado actual:** cifras de la planilla manual vigentes al 29/10/2026:
+351 casos, 347 PASS, 2 FAIL, 0 ERROR y 2 SKIP. La planilla contiene los mismos
+IDs y estados. Los FAIL/SKIP están ligados a defectos abiertos. La aprobación es
+347/349 (99,4 %) de los ejecutados; los SKIP no se cuentan como aprobados.
+Este corte no equivale al cierre de QA. Las cifras automatizadas actuales se
+detallan en la tabla de suites (§1.1).
 
 ## 2. Criterios de entrada, salida, suspensión y reanudación
 
@@ -59,8 +62,8 @@ La devolución observó que el plan mencionaba JMeter sin umbrales. Umbrales vig
 | HU | Umbral | Caso que lo verifica |
 |---|---|---|
 | HU-07 CA-01 | Búsqueda filtrada < 500 ms | TC-PERF-001 |
-| HU-09 CA-01 | Alerta push/WhatsApp < 30 s | TC-PERF-002 |
-| HU-04 CA-02 | SMS con token < 60 s (mock Twilio Sandbox) | TC-PERF-003 |
+| HU-09 CA-01 | Alerta push/WhatsApp < 30 s | TC-PERF-002 | *(Aspiracional: hoy solo notificación interna pull; sin push/WA)* |
+| HU-04 CA-02 | SMS con token < 60 s (mock Twilio Sandbox) | TC-PERF-003 | *(Aspiracional: hoy no hay envío de SMS; token en respuesta)* |
 | HU-01 CA-01 | Persistencia de tarea < 1 s | TC-PERF-004 |
 
 ## 4. Riesgos (probabilidad × impacto + mitigación)

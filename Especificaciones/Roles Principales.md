@@ -1,6 +1,6 @@
 # Roles principales del sistema
 
-AlLado distingue **tres roles autenticados** —Trabajador, Empleador y Administrador— y un **Visitante** sin sesión. El rol se elige obligatoriamente durante el registro (`RegisterRequestDTO.rol`) y **no puede modificarse** una vez creada la cuenta. En persistencia se representa mediante herencia (una tabla por subtipo) y en seguridad mediante autoridades con prefijo `ROLE_` (`ROLE_TRABAJADOR`, `ROLE_EMPLEADOR`, `ROLE_ADMIN`).
+AlLado distingue **tres roles autenticados** —Trabajador, Empleador y Administrador— y un **Visitante** sin sesión. El rol se deriva del subtipo del usuario (herencia JOINED: `Trabajador`/`Empleador`/`Administrador` extienden `Usuario`); un usuario es **un solo rol para siempre** y no puede modificarse una vez creada la cuenta. En seguridad se representa mediante autoridades con prefijo `ROLE_` (`ROLE_TRABAJADOR`, `ROLE_EMPLEADOR`, `ROLE_ADMIN`).
 
 | Rol | Autoridad | Alcance principal |
 | :--- | :--- | :--- |

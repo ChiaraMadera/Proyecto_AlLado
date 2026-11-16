@@ -50,7 +50,9 @@ Una vez finalizado el trabajo, el Empleador **valora** al profesional y **comple
 
 El sistema cubre el ciclo completo de la contratación vecinal:
 
-1. **Registro y acceso** de Trabajadores y Empleadores, con verificación de correo electrónico y recuperación de contraseña.
+1. **Registro y acceso** de Trabajadores y Empleadores, con recuperación de contraseña. La verificación de
+   correo electrónico genera un token (`GET /auth/verify-email`), pero **no se envía por email** (el token
+   se devuelve en la respuesta del registro); se considera parcial (HU-04 CA-02).
 2. **Perfiles** de Trabajador y de Empleador (con perfil empresarial y Sello de Confianza para los planes PRO).
 3. **Oportunidades laborales** con límite mensual en el plan Básico y publicaciones ilimitadas en PRO.
 4. **Postulaciones** con flujo de estados (pendiente, seleccionada, rechazada, completada, retirada).

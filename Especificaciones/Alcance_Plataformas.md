@@ -21,8 +21,8 @@
 
 | Aplicación | Stack | Alcance | Cantidad | Estado |
 |---|---|---|---|---|
-| `Frontend/al_lado-app` | Next.js 16.3.6 · React 19 · Tailwind 4 | Web responsive, roles visitante / trabajador / empleador / admin | 73 páginas | **Soportada** |
-| `Frontend/al-lado-mobile` | Expo SDK 57 · expo-router · React Native 0.86 | App móvil, roles trabajador / empleador / admin (sin navegación pública) | 43 pantallas | **Soportada** |
+| `Frontend/al_lado-app` | Next.js 16.3.6 · React 19 · Tailwind 4 | Web responsive, roles visitante / trabajador / empleador / admin | ~51 rutas (auditoría 16/11/2026) | **Soportada** |
+| `Frontend/al-lado-mobile` | Expo SDK 57 · expo-router · React Native 0.86 | App móvil, roles trabajador / empleador / admin (sin navegación pública) | 42 archivos de ruta (auditoría 16/11/2026) | **Soportada** |
 | `Backend` | Spring Boot · PostgreSQL | API REST compartida (98 endpoints) | — | **Soportado** |
 | `FrontPrueba` | React legacy | Tres pantallas del sprint inicial | 3 vistas | **Archivado** — rama `origin/prueba_front` |
 
