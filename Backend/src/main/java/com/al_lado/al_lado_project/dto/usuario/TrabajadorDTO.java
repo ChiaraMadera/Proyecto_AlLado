@@ -5,6 +5,7 @@ import com.al_lado.al_lado_project.dto.perfil.PortafolioItemDTO;
 import com.al_lado.al_lado_project.dto.perfil.PreferenciaNotificacionDTO;
 import com.al_lado.al_lado_project.dto.trabajo.EtiquetaDTO;
 import com.al_lado.al_lado_project.dto.trabajo.PostulacionResumenDTO;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.AssertTrue;
@@ -18,6 +19,8 @@ import java.util.Set;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
+// #108: sin discriminador cuando se declara el subtipo concreto (ver UsuarioDTO).
+@JsonTypeInfo(use = JsonTypeInfo.Id.NONE)
 public class TrabajadorDTO extends UsuarioDTO {
 
     private List<PostulacionResumenDTO> postulaciones = new ArrayList<>();

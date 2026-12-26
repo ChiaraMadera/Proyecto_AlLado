@@ -13,7 +13,12 @@ export interface UsuarioResumenDTO {
   email: string;
 }
 
+/** Discriminador `type` de los usuarios en `/usuarios` (issue #108). */
+export type TipoUsuario = 'trabajador' | 'empleador' | 'administrador';
+
 export interface UsuarioDTO {
+  /** Solo lo emite `GET /usuarios` (lista); `PUT /usuarios/{id}` lo exige. */
+  type?: TipoUsuario;
   id: number;
   nombre: string;
   email: string;

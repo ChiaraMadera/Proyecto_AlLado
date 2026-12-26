@@ -1,9 +1,16 @@
 import api from '@/lib/api';
-import { UsuarioDTO } from '@/types/usuario';
+import { TipoUsuario, UsuarioDTO } from '@/types/usuario';
 
 // Endpoints base /usuarios (listar y borrar exigen ADMIN)
 export interface UsuarioAdminDTO extends UsuarioDTO {
   suscripcionActiva?: boolean;
+}
+
+// GET /usuarios/{id} devuelve TrabajadorDTO o EmpleadorDTO sin `type`; se deduce
+// por los campos propios de cada uno (el empleador siempre trae `oportunidades`).
+function tipoDePerfil(perfil: UsuarioAdminDTO): TipoUsuario {
+  if (perfil.type) return perfil.type;
+  return 'oportunidades' in perfil || 'perfilEmpresarial' in perfil ? 'empleador' : 'trabajador';
 }
 
 export const usuariosService = {
@@ -18,9 +25,14 @@ export const usuariosService = {
   },
 
   async actualizar(id: number, dto: Partial<UsuarioAdminDTO>): Promise<UsuarioAdminDTO> {
-    // PUT exige DTO completo (nombre/email/telefono @NotBlank): se fusiona con el actual
+    // PUT exige DTO completo (nombre/email/telefono @NotBlank) y el discriminador
+    // `type` (issue #108): se fusiona con el actual
     const { data: actual } = await api.get<UsuarioAdminDTO>(`/usuarios/${id}`);
-    const { data } = await api.put<UsuarioAdminDTO>(`/usuarios/${id}`, { ...actual, ...dto });
+    const { data } = await api.put<UsuarioAdminDTO>(`/usuarios/${id}`, {
+      ...actual,
+      ...dto,
+      type: dto.type ?? tipoDePerfil(actual),
+    });
     return data;
   },
 
