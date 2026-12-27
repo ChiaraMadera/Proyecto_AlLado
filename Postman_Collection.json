@@ -408,7 +408,7 @@
             "type": "text/javascript"
           }
         }
-      }
+      ]
     },
     {
       "name": "Oportunidades - Actualizar oferta",
@@ -493,7 +493,7 @@
             "type": "text/javascript"
           }
         }
-      }
+      ]
     },
     {
       "name": "Postulaciones - Obtener por ID",
@@ -642,7 +642,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Juan Pérez Actualizado\",\n  \"email\": \"trabajador@test.com\",\n  \"telefono\": \"+5491123456789\",\n  \"password\": \"\"\n}"
+          "raw": "{\n  \"type\": \"trabajador\",\n  \"nombre\": \"Juan Pérez Actualizado\",\n  \"email\": \"trabajador@test.com\",\n  \"telefono\": \"+5491123456789\",\n  \"password\": \"\"\n}"
         }
       }
     },
