@@ -38,6 +38,14 @@ class OpenApiAccesoAnonimoTest {
     }
 
     @Test
+    void soloLasRutasExactasDelSpecSonPublicas() throws Exception {
+        for (String ruta : new String[] {
+                "/v3/api-docs.yml", "/v3/api-docs.json", "/v3/api-docs.yaml/x", "/v3/api-docs.yamlx"}) {
+            mockMvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Test
     void endpointProtegidoSigueExigiendoToken() throws Exception {
         mockMvc.perform(get("/usuarios"))
                 .andExpect(status().isUnauthorized());

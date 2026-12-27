@@ -54,8 +54,8 @@ public class OpenApiConfig {
     }
 
     @Bean
-    public OperationCustomizer marcarOperacionesConPreAuthorize() {
-        return OpenApiContratoGlobal::marcarPreAuthorize;
+    public OperationCustomizer marcarOperacionesPorHandler() {
+        return OpenApiContratoGlobal::marcarHandler;
     }
 
     @Bean

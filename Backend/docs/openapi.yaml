@@ -18,7 +18,7 @@ paths:
     get:
       tags:
       - administrador-controller
-      operationId: obtenerTodos_4
+      operationId: administradorObtenerTodos
       responses:
         "200":
           description: OK
@@ -37,7 +37,7 @@ paths:
     post:
       tags:
       - administrador-controller
-      operationId: guardar_5
+      operationId: administradorGuardar
       requestBody:
         content:
           application/json:
@@ -65,7 +65,7 @@ paths:
     get:
       tags:
       - administrador-controller
-      operationId: obtenerPorId_10
+      operationId: administradorObtenerPorId
       parameters:
       - name: id
         in: path
@@ -93,7 +93,7 @@ paths:
     put:
       tags:
       - administrador-controller
-      operationId: actualizar_3
+      operationId: administradorActualizar
       parameters:
       - name: id
         in: path
@@ -129,7 +129,7 @@ paths:
     delete:
       tags:
       - administrador-controller
-      operationId: eliminar_11
+      operationId: administradorEliminar
       parameters:
       - name: id
         in: path
@@ -156,7 +156,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: comunicados
+      operationId: adminGestionComunicados
       parameters:
       - name: filtro
         in: query
@@ -209,7 +209,7 @@ paths:
     get:
       tags:
       - admin-rest-controller
-      operationId: getDashboardMetrics
+      operationId: adminRestGetDashboardMetrics
       responses:
         "200":
           description: OK
@@ -227,7 +227,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: donaciones
+      operationId: adminGestionDonaciones
       parameters:
       - name: filtro
         in: query
@@ -274,7 +274,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: empresas
+      operationId: adminGestionEmpresas
       parameters:
       - name: filtro
         in: query
@@ -321,7 +321,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: foro
+      operationId: adminGestionForo
       parameters:
       - name: filtro
         in: query
@@ -362,7 +362,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: oportunidades
+      operationId: adminGestionOportunidades
       parameters:
       - name: filtro
         in: query
@@ -415,7 +415,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: postulaciones
+      operationId: adminGestionPostulaciones
       parameters:
       - name: id
         in: path
@@ -458,7 +458,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: publicidades
+      operationId: adminGestionPublicidades
       parameters:
       - name: filtro
         in: query
@@ -505,7 +505,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: reportes
+      operationId: adminGestionReportes
       parameters:
       - name: filtro
         in: query
@@ -552,7 +552,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: suscripciones
+      operationId: adminGestionSuscripciones
       parameters:
       - name: filtro
         in: query
@@ -599,7 +599,7 @@ paths:
     get:
       tags:
       - admin-gestion-controller
-      operationId: valoraciones
+      operationId: adminGestionValoraciones
       parameters:
       - name: trabajadorId
         in: query
@@ -640,7 +640,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: login
+      operationId: authLogin
       requestBody:
         content:
           application/json:
@@ -665,7 +665,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: logout
+      operationId: authLogout
       parameters:
       - name: Authorization
         in: header
@@ -689,7 +689,7 @@ paths:
     get:
       tags:
       - auth-controller
-      operationId: me
+      operationId: authMe
       responses:
         "200":
           description: OK
@@ -707,7 +707,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: changePassword
+      operationId: authChangePassword
       requestBody:
         content:
           application/json:
@@ -731,7 +731,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: forgotPassword
+      operationId: authForgotPassword
       requestBody:
         content:
           application/json:
@@ -758,7 +758,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: resetPassword
+      operationId: authResetPassword
       requestBody:
         content:
           application/json:
@@ -779,7 +779,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: verifyCurrentPassword
+      operationId: authVerifyCurrentPassword
       requestBody:
         content:
           application/json:
@@ -803,7 +803,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: register
+      operationId: authRegister
       requestBody:
         content:
           application/json:
@@ -828,7 +828,7 @@ paths:
     post:
       tags:
       - auth-controller
-      operationId: solicitarVerificacionEmail
+      operationId: authSolicitarVerificacionEmail
       responses:
         "200":
           description: OK
@@ -850,7 +850,7 @@ paths:
     get:
       tags:
       - auth-controller
-      operationId: verifyEmail
+      operationId: authVerifyEmail
       parameters:
       - name: token
         in: query
@@ -869,7 +869,7 @@ paths:
     get:
       tags:
       - comunicado-controller
-      operationId: obtenerTodos_3
+      operationId: comunicadoObtenerTodos
       parameters:
       - name: page
         in: query
@@ -902,7 +902,7 @@ paths:
     post:
       tags:
       - comunicado-controller
-      operationId: crear_5
+      operationId: comunicadoCrear
       requestBody:
         content:
           application/json:
@@ -930,7 +930,7 @@ paths:
     get:
       tags:
       - comunicado-controller
-      operationId: obtenerPorAlcance
+      operationId: comunicadoObtenerPorAlcance
       parameters:
       - name: alcance
         in: path
@@ -971,7 +971,7 @@ paths:
     get:
       tags:
       - comunicado-controller
-      operationId: obtenerPorId_9
+      operationId: comunicadoObtenerPorId
       parameters:
       - name: id
         in: path
@@ -996,7 +996,7 @@ paths:
     delete:
       tags:
       - comunicado-controller
-      operationId: eliminar_10
+      operationId: comunicadoEliminar
       parameters:
       - name: id
         in: path
@@ -1023,7 +1023,7 @@ paths:
     get:
       tags:
       - contrato-controller
-      operationId: historialEmpleador
+      operationId: contratoHistorialEmpleador
       responses:
         "200":
           description: OK
@@ -1043,7 +1043,7 @@ paths:
     get:
       tags:
       - contrato-controller
-      operationId: historialTrabajador
+      operationId: contratoHistorialTrabajador
       parameters:
       - name: trabajadorId
         in: path
@@ -1074,7 +1074,7 @@ paths:
     get:
       tags:
       - contrato-controller
-      operationId: obtenerPorId_8
+      operationId: contratoObtenerPorId
       parameters:
       - name: id
         in: path
@@ -1103,7 +1103,7 @@ paths:
     get:
       tags:
       - donacion-controller
-      operationId: obtenerTodas_4
+      operationId: donacionObtenerTodas
       parameters:
       - name: page
         in: query
@@ -1137,7 +1137,7 @@ paths:
     post:
       tags:
       - donacion-controller
-      operationId: crear_4
+      operationId: donacionCrear
       requestBody:
         content:
           application/json:
@@ -1165,7 +1165,7 @@ paths:
     get:
       tags:
       - donacion-controller
-      operationId: obtenerPorUsuario_1
+      operationId: donacionObtenerPorUsuario
       parameters:
       - name: usuarioId
         in: path
@@ -1208,7 +1208,7 @@ paths:
     get:
       tags:
       - donacion-controller
-      operationId: obtenerPorId_7
+      operationId: donacionObtenerPorId
       parameters:
       - name: id
         in: path
@@ -1237,7 +1237,7 @@ paths:
     post:
       tags:
       - donacion-controller
-      operationId: verificarTransferencia
+      operationId: donacionVerificarTransferencia
       parameters:
       - name: id
         in: path
@@ -1278,7 +1278,7 @@ paths:
     get:
       tags:
       - empleador-controller
-      operationId: obtenerTodos_2
+      operationId: empleadorObtenerTodos
       responses:
         "200":
           description: OK
@@ -1294,7 +1294,7 @@ paths:
     post:
       tags:
       - empleador-controller
-      operationId: guardar_4
+      operationId: empleadorGuardar
       requestBody:
         content:
           application/json:
@@ -1319,7 +1319,7 @@ paths:
     get:
       tags:
       - empleador-controller
-      operationId: obtenerPorId_6
+      operationId: empleadorObtenerPorId
       parameters:
       - name: id
         in: path
@@ -1344,7 +1344,7 @@ paths:
     put:
       tags:
       - empleador-controller
-      operationId: actualizar_2
+      operationId: empleadorActualizar
       parameters:
       - name: id
         in: path
@@ -1380,7 +1380,7 @@ paths:
     delete:
       tags:
       - empleador-controller
-      operationId: eliminar_9
+      operationId: empleadorEliminar
       parameters:
       - name: id
         in: path
@@ -1407,7 +1407,7 @@ paths:
     get:
       tags:
       - etiqueta-controller
-      operationId: obtenerTodas_3
+      operationId: etiquetaObtenerTodas
       responses:
         "200":
           description: OK
@@ -1423,7 +1423,7 @@ paths:
     post:
       tags:
       - etiqueta-controller
-      operationId: obtenerOCrear
+      operationId: etiquetaObtenerOCrear
       requestBody:
         content:
           application/json:
@@ -1451,7 +1451,7 @@ paths:
     get:
       tags:
       - etiqueta-controller
-      operationId: obtenerPorId_5
+      operationId: etiquetaObtenerPorId
       parameters:
       - name: id
         in: path
@@ -1476,7 +1476,7 @@ paths:
     delete:
       tags:
       - etiqueta-controller
-      operationId: eliminar_8
+      operationId: etiquetaEliminar
       parameters:
       - name: id
         in: path
@@ -1503,7 +1503,7 @@ paths:
     get:
       tags:
       - favorito-controller
-      operationId: obtenerPorEmpleador_1
+      operationId: favoritoObtenerPorEmpleador
       parameters:
       - name: empleadorId
         in: path
@@ -1534,7 +1534,7 @@ paths:
     post:
       tags:
       - favorito-controller
-      operationId: agregar_2
+      operationId: favoritoAgregar
       parameters:
       - name: empleadorId
         in: path
@@ -1570,7 +1570,7 @@ paths:
     delete:
       tags:
       - favorito-controller
-      operationId: quitar
+      operationId: favoritoQuitar
       parameters:
       - name: empleadorId
         in: path
@@ -1603,7 +1603,7 @@ paths:
     get:
       tags:
       - publicacion-foro-controller
-      operationId: obtenerTodas_2
+      operationId: publicacionForoObtenerTodas
       parameters:
       - name: page
         in: query
@@ -1636,7 +1636,7 @@ paths:
     post:
       tags:
       - publicacion-foro-controller
-      operationId: crear_3
+      operationId: publicacionForoCrear
       requestBody:
         content:
           application/json:
@@ -1664,7 +1664,7 @@ paths:
     get:
       tags:
       - publicacion-foro-controller
-      operationId: obtenerPorAutor_1
+      operationId: publicacionForoObtenerPorAutor
       parameters:
       - name: autorId
         in: path
@@ -1706,7 +1706,7 @@ paths:
     get:
       tags:
       - publicacion-foro-controller
-      operationId: obtenerPorSector_1
+      operationId: publicacionForoObtenerPorSector
       parameters:
       - name: sector
         in: path
@@ -1747,7 +1747,7 @@ paths:
     get:
       tags:
       - publicacion-foro-controller
-      operationId: obtenerPorId_4
+      operationId: publicacionForoObtenerPorId
       parameters:
       - name: id
         in: path
@@ -1772,7 +1772,7 @@ paths:
     delete:
       tags:
       - publicacion-foro-controller
-      operationId: eliminar_7
+      operationId: publicacionForoEliminar
       parameters:
       - name: id
         in: path
@@ -1799,7 +1799,7 @@ paths:
     get:
       tags:
       - horario-disponibilidad-controller
-      operationId: obtenerPorTrabajador_3
+      operationId: horarioDisponibilidadObtenerPorTrabajador
       parameters:
       - name: trabajadorId
         in: path
@@ -1826,7 +1826,7 @@ paths:
     post:
       tags:
       - horario-disponibilidad-controller
-      operationId: agregar_1
+      operationId: horarioDisponibilidadAgregar
       parameters:
       - name: trabajadorId
         in: path
@@ -1863,7 +1863,7 @@ paths:
     delete:
       tags:
       - horario-disponibilidad-controller
-      operationId: eliminar_6
+      operationId: horarioDisponibilidadEliminar
       parameters:
       - name: id
         in: path
@@ -1890,7 +1890,7 @@ paths:
     get:
       tags:
       - notificacion-controller
-      operationId: listarPorUsuario
+      operationId: notificacionListarPorUsuario
       parameters:
       - name: usuarioId
         in: path
@@ -1921,7 +1921,7 @@ paths:
     patch:
       tags:
       - notificacion-controller
-      operationId: marcarTodasLeidas
+      operationId: notificacionMarcarTodasLeidas
       parameters:
       - name: usuarioId
         in: path
@@ -1948,7 +1948,7 @@ paths:
     get:
       tags:
       - notificacion-controller
-      operationId: contarNoLeidas
+      operationId: notificacionContarNoLeidas
       parameters:
       - name: usuarioId
         in: path
@@ -1980,7 +1980,7 @@ paths:
     patch:
       tags:
       - notificacion-controller
-      operationId: marcarLeida
+      operationId: notificacionMarcarLeida
       parameters:
       - name: id
         in: path
@@ -2014,7 +2014,7 @@ paths:
       summary: Listar oportunidades públicas
       description: "Devuelve una página de oportunidades activas aplicando filtro\
         \ de texto libre, paginación y metadatos (totalPages, totalElements)."
-      operationId: listarOportunidades
+      operationId: oportunidadLaboralListarOportunidades
       parameters:
       - name: filtro
         in: query
@@ -2056,7 +2056,7 @@ paths:
       - oportunidad-laboral-controller
       summary: Crear una oferta de oportunidad
       description: Exige rol EMPLEADOR o ADMIN.
-      operationId: crearOferta
+      operationId: oportunidadLaboralCrearOferta
       requestBody:
         content:
           application/json:
@@ -2073,17 +2073,17 @@ paths:
         "400":
           description: Datos de entrada inválidos
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/OportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
           description: Rol insuficiente
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/OportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2095,7 +2095,7 @@ paths:
       summary: Listar oportunidades con filtros avanzados y paginación
       description: "Filtros: texto libre, modalidad, etiquetas, ubicación, sector,\
         \ destacadas. Devuelve página con metadatos."
-      operationId: listarConFiltros
+      operationId: oportunidadLaboralListarConFiltros
       parameters:
       - name: page
         in: query
@@ -2129,9 +2129,9 @@ paths:
         "400":
           description: Filtros inválidos
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/PaginaDTOOportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
@@ -2144,7 +2144,7 @@ paths:
     get:
       tags:
       - oportunidad-laboral-controller
-      operationId: propuestasPro
+      operationId: oportunidadLaboralPropuestasPro
       parameters:
       - name: trabajadorId
         in: query
@@ -2173,7 +2173,7 @@ paths:
     post:
       tags:
       - oportunidad-laboral-controller
-      operationId: listarPublicas
+      operationId: oportunidadLaboralListarPublicas
       parameters:
       - name: page
         in: query
@@ -2214,7 +2214,7 @@ paths:
       tags:
       - oportunidad-laboral-controller
       summary: Obtener una oportunidad por ID
-      operationId: obtenerOportunidad
+      operationId: oportunidadLaboralObtenerOportunidad
       parameters:
       - name: id
         in: path
@@ -2234,9 +2234,9 @@ paths:
         "404":
           description: Oportunidad no encontrada
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/OportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
@@ -2245,7 +2245,7 @@ paths:
       - oportunidad-laboral-controller
       summary: Actualizar una oferta
       description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN.
-      operationId: actualizarOferta
+      operationId: oportunidadLaboralActualizarOferta
       parameters:
       - name: id
         in: path
@@ -2273,15 +2273,15 @@ paths:
         "403":
           description: No es el titular ni ADMIN
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/OportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           description: Oferta no encontrada
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/OportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2291,7 +2291,7 @@ paths:
       - oportunidad-laboral-controller
       summary: Eliminar una oferta
       description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN.
-      operationId: eliminarOferta
+      operationId: oportunidadLaboralEliminarOferta
       parameters:
       - name: id
         in: path
@@ -2308,8 +2308,16 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "403":
           description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           description: Oferta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2321,7 +2329,7 @@ paths:
       summary: Cerrar (desactivar) una oferta
       description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN. Reemplaza el
         flujo GET + PUT del frontend.
-      operationId: cerrarOferta
+      operationId: oportunidadLaboralCerrarOferta
       parameters:
       - name: id
         in: path
@@ -2343,15 +2351,15 @@ paths:
         "403":
           description: No es el titular ni ADMIN
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/OportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           description: Oferta no encontrada
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/OportunidadLaboralDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2361,7 +2369,7 @@ paths:
       tags:
       - oportunidad-laboral-controller
       summary: Obtener contacto del empleador de una oportunidad
-      operationId: obtenerContacto
+      operationId: oportunidadLaboralObtenerContacto
       parameters:
       - name: id
         in: path
@@ -2383,15 +2391,15 @@ paths:
         "403":
           description: Sin permisos para ver el contacto
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/ContactoEmpleadorDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           description: Oportunidad no encontrada
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/ContactoEmpleadorDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /oportunidades/{id}/matching:
@@ -2400,7 +2408,7 @@ paths:
       - oportunidad-laboral-controller
       summary: Candidatos que matchan con la oportunidad (distancia)
       description: Exige rol EMPLEADOR o ADMIN.
-      operationId: candidatosMatching
+      operationId: oportunidadLaboralCandidatosMatching
       parameters:
       - name: id
         in: path
@@ -2432,11 +2440,9 @@ paths:
         "403":
           description: Rol insuficiente
           content:
-            '*/*':
+            application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/CandidatoMatchingDTO'
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -2445,7 +2451,7 @@ paths:
     get:
       tags:
       - perfil-empresarial-controller
-      operationId: obtenerPorEmpleador
+      operationId: perfilEmpresarialObtenerPorEmpleador
       parameters:
       - name: empleadorId
         in: path
@@ -2470,7 +2476,7 @@ paths:
     put:
       tags:
       - perfil-empresarial-controller
-      operationId: guardar_1
+      operationId: perfilEmpresarialGuardar
       parameters:
       - name: empleadorId
         in: path
@@ -2507,7 +2513,7 @@ paths:
     put:
       tags:
       - perfil-empresarial-controller
-      operationId: verificar
+      operationId: perfilEmpresarialVerificar
       parameters:
       - name: id
         in: path
@@ -2544,7 +2550,7 @@ paths:
     get:
       tags:
       - portafolio-item-controller
-      operationId: obtenerPorTrabajador_2
+      operationId: portafolioItemObtenerPorTrabajador
       parameters:
       - name: trabajadorId
         in: path
@@ -2571,7 +2577,7 @@ paths:
     post:
       tags:
       - portafolio-item-controller
-      operationId: agregar
+      operationId: portafolioItemAgregar
       parameters:
       - name: trabajadorId
         in: path
@@ -2608,7 +2614,7 @@ paths:
     delete:
       tags:
       - portafolio-item-controller
-      operationId: eliminar_5
+      operationId: portafolioItemEliminar
       parameters:
       - name: id
         in: path
@@ -2635,7 +2641,7 @@ paths:
     get:
       tags:
       - postulacion-controller
-      operationId: listarPostulaciones
+      operationId: postulacionListarPostulaciones
       responses:
         "200":
           description: OK
@@ -2654,7 +2660,7 @@ paths:
     post:
       tags:
       - postulacion-controller
-      operationId: crearPostulacion
+      operationId: postulacionCrearPostulacion
       requestBody:
         content:
           application/json:
@@ -2682,7 +2688,7 @@ paths:
     get:
       tags:
       - postulacion-controller
-      operationId: obtenerPostulacion
+      operationId: postulacionObtenerPostulacion
       parameters:
       - name: id
         in: path
@@ -2711,7 +2717,7 @@ paths:
     patch:
       tags:
       - postulacion-controller
-      operationId: completarPostulacion
+      operationId: postulacionCompletarPostulacion
       parameters:
       - name: id
         in: path
@@ -2742,7 +2748,7 @@ paths:
     patch:
       tags:
       - postulacion-controller
-      operationId: rechazarPostulacion
+      operationId: postulacionRechazarPostulacion
       parameters:
       - name: id
         in: path
@@ -2773,7 +2779,7 @@ paths:
     patch:
       tags:
       - postulacion-controller
-      operationId: retirarPostulacion
+      operationId: postulacionRetirarPostulacion
       parameters:
       - name: id
         in: path
@@ -2804,7 +2810,7 @@ paths:
     patch:
       tags:
       - postulacion-controller
-      operationId: seleccionarPostulacion
+      operationId: postulacionSeleccionarPostulacion
       parameters:
       - name: id
         in: path
@@ -2835,7 +2841,7 @@ paths:
     get:
       tags:
       - preferencia-notificacion-controller
-      operationId: obtenerPorTrabajador_1
+      operationId: preferenciaNotificacionObtenerPorTrabajador
       parameters:
       - name: trabajadorId
         in: path
@@ -2863,7 +2869,7 @@ paths:
     put:
       tags:
       - preferencia-notificacion-controller
-      operationId: guardar
+      operationId: preferenciaNotificacionGuardar
       parameters:
       - name: trabajadorId
         in: path
@@ -2900,7 +2906,7 @@ paths:
     get:
       tags:
       - publicidad-controller
-      operationId: obtenerTodas_1
+      operationId: publicidadObtenerTodas
       responses:
         "200":
           description: OK
@@ -2916,7 +2922,7 @@ paths:
     post:
       tags:
       - publicidad-controller
-      operationId: guardar_3
+      operationId: publicidadGuardar
       requestBody:
         content:
           application/json:
@@ -2944,7 +2950,7 @@ paths:
     get:
       tags:
       - publicidad-controller
-      operationId: obtenerPorAnunciante
+      operationId: publicidadObtenerPorAnunciante
       parameters:
       - name: anuncianteId
         in: path
@@ -2972,7 +2978,7 @@ paths:
     get:
       tags:
       - publicidad-controller
-      operationId: obtenerVigentes
+      operationId: publicidadObtenerVigentes
       responses:
         "200":
           description: OK
@@ -2989,7 +2995,7 @@ paths:
     get:
       tags:
       - publicidad-controller
-      operationId: obtenerPorId_3
+      operationId: publicidadObtenerPorId
       parameters:
       - name: id
         in: path
@@ -3014,7 +3020,7 @@ paths:
     put:
       tags:
       - publicidad-controller
-      operationId: actualizar_1
+      operationId: publicidadActualizar
       parameters:
       - name: id
         in: path
@@ -3050,7 +3056,7 @@ paths:
     delete:
       tags:
       - publicidad-controller
-      operationId: eliminar_4
+      operationId: publicidadEliminar
       parameters:
       - name: id
         in: path
@@ -3077,7 +3083,7 @@ paths:
     get:
       tags:
       - reporte-controller
-      operationId: obtenerTodos_1
+      operationId: reporteObtenerTodos
       parameters:
       - name: page
         in: query
@@ -3113,7 +3119,7 @@ paths:
     post:
       tags:
       - reporte-controller
-      operationId: crear_2
+      operationId: reporteCrear
       requestBody:
         content:
           application/json:
@@ -3141,7 +3147,7 @@ paths:
     get:
       tags:
       - reporte-controller
-      operationId: obtenerPorEstado
+      operationId: reporteObtenerPorEstado
       parameters:
       - name: estado
         in: path
@@ -3185,7 +3191,7 @@ paths:
     get:
       tags:
       - reporte-controller
-      operationId: obtenerPorSector
+      operationId: reporteObtenerPorSector
       parameters:
       - name: sector
         in: path
@@ -3229,7 +3235,7 @@ paths:
     get:
       tags:
       - reporte-controller
-      operationId: obtenerPorId_2
+      operationId: reporteObtenerPorId
       parameters:
       - name: id
         in: path
@@ -3258,7 +3264,7 @@ paths:
     put:
       tags:
       - reporte-controller
-      operationId: resolver
+      operationId: reporteResolver
       parameters:
       - name: id
         in: path
@@ -3300,7 +3306,7 @@ paths:
     get:
       tags:
       - suscripcion-controller
-      operationId: obtenerTodas
+      operationId: suscripcionObtenerTodas
       responses:
         "200":
           description: OK
@@ -3319,7 +3325,7 @@ paths:
     post:
       tags:
       - suscripcion-controller
-      operationId: crear_1
+      operationId: suscripcionCrear
       requestBody:
         content:
           application/json:
@@ -3347,7 +3353,7 @@ paths:
     put:
       tags:
       - suscripcion-controller
-      operationId: cancelar
+      operationId: suscripcionCancelar
       parameters:
       - name: id
         in: path
@@ -3378,7 +3384,7 @@ paths:
     get:
       tags:
       - suscripcion-controller
-      operationId: obtenerPorUsuario
+      operationId: suscripcionObtenerPorUsuario
       parameters:
       - name: usuarioId
         in: path
@@ -3407,7 +3413,7 @@ paths:
     get:
       tags:
       - suscripcion-controller
-      operationId: obtenerPorId_1
+      operationId: suscripcionObtenerPorId
       parameters:
       - name: id
         in: path
@@ -3435,7 +3441,7 @@ paths:
     delete:
       tags:
       - suscripcion-controller
-      operationId: eliminar_3
+      operationId: suscripcionEliminar
       parameters:
       - name: id
         in: path
@@ -3462,7 +3468,7 @@ paths:
     get:
       tags:
       - trabajador-controller
-      operationId: obtenerTodos
+      operationId: trabajadorObtenerTodos
       responses:
         "200":
           description: OK
@@ -3478,7 +3484,7 @@ paths:
     post:
       tags:
       - trabajador-controller
-      operationId: guardar_2
+      operationId: trabajadorGuardar
       requestBody:
         content:
           application/json:
@@ -3503,7 +3509,7 @@ paths:
     get:
       tags:
       - trabajador-controller
-      operationId: filtrar
+      operationId: trabajadorFiltrar
       parameters:
       - name: etiqueta
         in: query
@@ -3533,7 +3539,7 @@ paths:
     get:
       tags:
       - trabajador-controller
-      operationId: obtenerEstadisticasPorEmail
+      operationId: trabajadorObtenerEstadisticasPorEmail
       parameters:
       - name: email
         in: query
@@ -3559,7 +3565,7 @@ paths:
     get:
       tags:
       - trabajador-controller
-      operationId: obtenerPorId
+      operationId: trabajadorObtenerPorId
       parameters:
       - name: id
         in: path
@@ -3584,7 +3590,7 @@ paths:
     put:
       tags:
       - trabajador-controller
-      operationId: actualizar
+      operationId: trabajadorActualizar
       parameters:
       - name: id
         in: path
@@ -3620,7 +3626,7 @@ paths:
     delete:
       tags:
       - trabajador-controller
-      operationId: eliminar_2
+      operationId: trabajadorEliminar
       parameters:
       - name: id
         in: path
@@ -3647,7 +3653,7 @@ paths:
     get:
       tags:
       - trabajador-controller
-      operationId: obtenerEstadisticas
+      operationId: trabajadorObtenerEstadisticas
       parameters:
       - name: id
         in: path
@@ -3676,7 +3682,7 @@ paths:
     get:
       tags:
       - usuario-controller
-      operationId: listarUsuarios
+      operationId: usuarioListarUsuarios
       responses:
         "200":
           description: OK
@@ -3685,6 +3691,19 @@ paths:
               schema:
                 type: array
                 items:
+                  required:
+                  - type
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                      - empleador
+                      - trabajador
+                  discriminator:
+                    propertyName: type
+                    mapping:
+                      empleador: '#/components/schemas/EmpleadorDTO'
+                      trabajador: '#/components/schemas/TrabajadorDTO'
                   oneOf:
                   - $ref: '#/components/schemas/EmpleadorDTO'
                   - $ref: '#/components/schemas/TrabajadorDTO'
@@ -3698,7 +3717,7 @@ paths:
     get:
       tags:
       - usuario-controller
-      operationId: obtenerPerfil
+      operationId: usuarioObtenerPerfil
       parameters:
       - name: id
         in: path
@@ -3728,7 +3747,7 @@ paths:
     put:
       tags:
       - usuario-controller
-      operationId: actualizarPerfil
+      operationId: usuarioActualizarPerfil
       parameters:
       - name: id
         in: path
@@ -3740,6 +3759,19 @@ paths:
         content:
           application/json:
             schema:
+              required:
+              - type
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - empleador
+                  - trabajador
+              discriminator:
+                propertyName: type
+                mapping:
+                  empleador: '#/components/schemas/EmpleadorDTO'
+                  trabajador: '#/components/schemas/TrabajadorDTO'
               oneOf:
               - $ref: '#/components/schemas/EmpleadorDTO'
               - $ref: '#/components/schemas/TrabajadorDTO'
@@ -3768,7 +3800,7 @@ paths:
     delete:
       tags:
       - usuario-controller
-      operationId: eliminar_1
+      operationId: usuarioEliminar
       parameters:
       - name: id
         in: path
@@ -3795,7 +3827,7 @@ paths:
     put:
       tags:
       - usuario-controller
-      operationId: deshabilitar
+      operationId: usuarioDeshabilitar
       parameters:
       - name: id
         in: path
@@ -3828,7 +3860,7 @@ paths:
     put:
       tags:
       - usuario-controller
-      operationId: habilitar
+      operationId: usuarioHabilitar
       parameters:
       - name: id
         in: path
@@ -3861,7 +3893,7 @@ paths:
     post:
       tags:
       - valoracion-controller
-      operationId: crear
+      operationId: valoracionCrear
       requestBody:
         content:
           application/json:
@@ -3889,7 +3921,7 @@ paths:
     get:
       tags:
       - valoracion-controller
-      operationId: obtenerPorAutor
+      operationId: valoracionObtenerPorAutor
       parameters:
       - name: autorId
         in: path
@@ -3931,7 +3963,7 @@ paths:
     get:
       tags:
       - valoracion-controller
-      operationId: obtenerPorTrabajador
+      operationId: valoracionObtenerPorTrabajador
       parameters:
       - name: trabajadorId
         in: path
@@ -3973,7 +4005,7 @@ paths:
     get:
       tags:
       - valoracion-controller
-      operationId: obtenerPromedioPorTrabajador
+      operationId: valoracionObtenerPromedioPorTrabajador
       parameters:
       - name: trabajadorId
         in: path
@@ -4000,7 +4032,7 @@ paths:
     delete:
       tags:
       - valoracion-controller
-      operationId: eliminar
+      operationId: valoracionEliminar
       parameters:
       - name: id
         in: path
@@ -5071,7 +5103,6 @@ components:
       - email
       - nombre
       - telefono
-      - type
       type: object
       properties:
         email:
@@ -5094,10 +5125,6 @@ components:
           maxLength: 20
           minLength: 0
           type: string
-        type:
-          type: string
-      discriminator:
-        propertyName: type
     UsuarioResumenDTO:
       type: object
       properties:

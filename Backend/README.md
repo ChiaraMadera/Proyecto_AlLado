@@ -174,6 +174,8 @@ Sin PRO → `400` con mensaje que indica el plan requerido.
 - **Contrato versionado:** [`docs/openapi.yaml`](docs/openapi.yaml), exportado de springdoc.
   Seguridad (`security: []` = público, según `SecurityConfig`) y errores comunes
   (`components.responses` con `ErrorResponse`) se agregan en `config/OpenApiContratoGlobal`.
+  Todo 4xx/5xx documenta un `ErrorResponse`; los `operationId` son `<controlador><Método>`
+  (p. ej. `oportunidadLaboralObtenerOportunidad`), estables entre máquinas.
 - `OpenApiContractTest` levanta la app sobre H2 (sin PostgreSQL) y, en cada `./mvnw test`,
   falla si `docs/openapi.yaml` no coincide con el código o si las operaciones públicas del spec
   no son las que la cadena de seguridad deja pasar sin token. Tras cambiar endpoints o DTOs, regenerarlo:
