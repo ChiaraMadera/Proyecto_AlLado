@@ -3,7 +3,6 @@ package com.al_lado.al_lado_project.docs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,9 +51,7 @@ class OpenApiContractTest {
     private MockMvc mockMvc;
 
     private String generarSpec() throws Exception {
-        // SecurityConfig libera /v3/api-docs/** pero no la variante .yaml: se pide
-        // con un usuario cualquiera (el contenido del spec no depende de él).
-        return mockMvc.perform(get("/v3/api-docs.yaml").with(user("openapi")))
+        return mockMvc.perform(get("/v3/api-docs.yaml"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
@@ -66,7 +63,7 @@ class OpenApiContractTest {
      */
     @Test
     void operacionesPublicasDelSpecCoincidenConSecurityConfig() throws Exception {
-        String json = mockMvc.perform(get("/v3/api-docs").with(user("openapi")))
+        String json = mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         JsonNode paths = new ObjectMapper().readTree(json).get("paths");

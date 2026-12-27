@@ -41,7 +41,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // 1b. Documentación OpenAPI/Swagger pública (solo describe la API)
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // (/v3/api-docs/** no alcanza a la variante /v3/api-docs.yaml)
+                        .requestMatchers("/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
                         // 2. Endpoints públicos de autenticación y registro
                         // /auth/logout exige sesión: matcher previo para que no caiga
