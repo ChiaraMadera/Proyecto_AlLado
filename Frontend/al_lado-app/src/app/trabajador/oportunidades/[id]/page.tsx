@@ -7,6 +7,8 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, MapPin, DollarSign, Clock, User, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PostulacionModal } from '@/features/postulaciones/components/PostulacionModal';
+import { AvisoYaPostulado } from '@/features/postulaciones/components/AvisoYaPostulado';
+import { usePostulacionEnOportunidad } from '@/features/postulaciones/hooks/usePostulacionEnOportunidad';
 import { oportunidadesService } from '@/features/oportunidades/services/oportunidadService';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/utils';
@@ -17,6 +19,7 @@ export default function DetalleOportunidadPage() {
   const valid = Number.isSafeInteger(id) && id > 0;
   const [modalAbierto, setModalAbierto] = useState(false);
   const [enviada, setEnviada] = useState(false);
+  const { postulacion } = usePostulacionEnOportunidad(id);
   const query = useQuery({
     queryKey: ['trabajador-oportunidad', id],
     queryFn: () => oportunidadesService.obtenerPorId(id),
@@ -73,6 +76,7 @@ export default function DetalleOportunidadPage() {
           </p>
         </div>
 
+        {postulacion && !enviada && <AvisoYaPostulado postulacion={postulacion} />}
         {enviada && (
           <p role="status" className="rounded-xl bg-emerald-400/10 p-3 text-emerald-300">
             Postulación enviada correctamente.
@@ -114,7 +118,7 @@ export default function DetalleOportunidadPage() {
             <section className="rounded-2xl border border-allado-border bg-allado-card p-6">
               <Button
                 onClick={() => setModalAbierto(true)}
-                disabled={!oportunidad.activa || enviada}
+                disabled={!oportunidad.activa || enviada || !!postulacion}
                 className="w-full bg-allado-yellow text-black hover:bg-allado-yellow-hover"
               >
                 <Send className="mr-2 h-4 w-4" />
@@ -122,7 +126,9 @@ export default function DetalleOportunidadPage() {
                   ? 'Oferta cerrada'
                   : enviada
                     ? 'Enviada'
-                    : 'Postularme ahora'}
+                    : postulacion
+                      ? 'Ya postulado'
+                      : 'Postularme ahora'}
               </Button>
               <p className="mt-3 text-xs text-zinc-400">
                 Podés enviar una sola postulación a esta oferta mientras esté activa.
