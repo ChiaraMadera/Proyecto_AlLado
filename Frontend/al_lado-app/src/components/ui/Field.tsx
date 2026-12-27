@@ -7,6 +7,11 @@ export interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
   label?: React.ReactNode;
   error?: string | null;
   hint?: React.ReactNode;
+  /**
+   * Control secundario superpuesto al campo (por ejemplo, mostrar contraseña).
+   * Va aparte de `children` para que la etiqueta siga apuntando al control.
+   */
+  adornment?: React.ReactNode;
   children: React.ReactElement;
   className?: string;
 }
@@ -21,6 +26,7 @@ export function Field({
   label,
   error,
   hint,
+  adornment,
   children,
   className,
   ...rest
@@ -29,6 +35,17 @@ export function Field({
   // y cambia en cada uno, rompiendo la asociación label/control).
   const idGenerado = React.useId();
   const id = (children.props as { id?: string }).id || idGenerado;
+  const control = React.cloneElement(
+    children as React.ReactElement<{ id?: string } & React.HTMLAttributes<HTMLElement>>,
+    {
+      id,
+      'aria-describedby': cn(
+        error ? `${id}-error` : undefined,
+        hint ? `${id}-hint` : undefined,
+      ),
+      ...(error ? { 'aria-invalid': true } : {}),
+    },
+  );
 
   return (
     <div className={cn('space-y-2', className)} {...rest}>
@@ -37,16 +54,13 @@ export function Field({
           {label}
         </label>
       )}
-      {React.cloneElement(
-        children as React.ReactElement<{ id?: string } & React.HTMLAttributes<HTMLElement>>,
-        {
-          id,
-          'aria-describedby': cn(
-            error ? `${id}-error` : undefined,
-            hint ? `${id}-hint` : undefined,
-          ),
-          ...(error ? { 'aria-invalid': true } : {}),
-        },
+      {adornment ? (
+        <div className="relative">
+          {control}
+          {adornment}
+        </div>
+      ) : (
+        control
       )}
       {error && (
         <p id={`${id}-error`} role="alert" className="text-xs text-red-400">

@@ -37,7 +37,10 @@ export default function NuevoComunicadoPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/comunicados" className="text-sm text-zinc-400">
+      <Link
+        href="/admin/comunicados"
+        className="inline-flex min-h-6 items-center text-sm text-zinc-400 hover:text-white"
+      >
         ← Volver a Comunicados
       </Link>
       <PageHeader
@@ -89,10 +92,17 @@ export default function NuevoComunicadoPage() {
             <Button type="submit" disabled={mutation.isPending || !userId}>
               {mutation.isPending ? 'Publicando…' : 'Crear comunicado'}
             </Button>
-            <Link href="/admin/comunicados">
-              <Button type="button" variant="outline">
-                Volver sin crear
-              </Button>
+            {/* Enlace con estilo de botón: un <button> dentro del enlace tapaba su
+                área propia (target-size, #118) y anidaba dos controles. */}
+            <Link
+              href="/admin/comunicados"
+              className={
+                'inline-flex h-10 items-center justify-center rounded-full border border-[#3a3a3f] ' +
+                'px-4 text-sm font-semibold text-white transition-colors hover:bg-[#26262a] ' +
+                'focus:outline-none focus:ring-2 focus:ring-[#ffc107]'
+              }
+            >
+              Volver sin crear
             </Link>
           </div>
         </form>

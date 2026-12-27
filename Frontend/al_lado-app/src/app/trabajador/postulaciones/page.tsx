@@ -4,6 +4,7 @@
 import { usePostulacionesTrabajador } from '@/features/postulaciones/hooks/usePostulacionesTrabajador';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { ScrollableRegion } from '@/components/ui/ScrollableRegion';
 import { formatDate } from '@/lib/utils';
 
 export default function TrabajadorPostulacionesPage() {
@@ -28,7 +29,7 @@ export default function TrabajadorPostulacionesPage() {
       {!postulaciones.length && <p>Sin postulaciones registradas.</p>}
 
       <div className="bg-[#1a1a1c] rounded-2xl border border-[#2e2e33] overflow-hidden">
-        <div className="overflow-x-auto">
+        <ScrollableRegion label="Tabla de postulaciones">
           <table className="w-full">
             <thead>
               <tr className="border-b border-[#2e2e33]">
@@ -93,7 +94,7 @@ export default function TrabajadorPostulacionesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableRegion>
       </div>
     </div>
   );

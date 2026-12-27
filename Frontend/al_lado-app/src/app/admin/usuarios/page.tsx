@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { ScrollableRegion } from '@/components/ui/ScrollableRegion';
 import { Button } from '@/components/ui/button';
 import { trabajadorService } from '@/features/usuario/services/trabajadorService';
 import { empleadorService } from '@/features/usuario/services/empleadorService';
@@ -85,6 +86,7 @@ export default function AdminUsuariosPage() {
 
       <div className="max-w-md">
         <Input
+          aria-label="Buscar usuarios por nombre o email"
           placeholder="Buscar por nombre o email..."
           value={filtro}
           onChange={(e) => setFiltro(e.target.value)}
@@ -92,23 +94,23 @@ export default function AdminUsuariosPage() {
       </div>
 
       <div className="bg-[#1a1a1c] rounded-2xl border border-[#2e2e33] overflow-hidden">
-        <div className="overflow-x-auto">
+        <ScrollableRegion label="Tabla de usuarios">
           <table className="w-full">
             <thead>
               <tr className="border-b border-[#2e2e33]">
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">ID</th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">ID</th>
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">
                   Nombre
                 </th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">Email</th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">Rol</th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">Email</th>
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">Rol</th>
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">
                   Teléfono
                 </th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">
                   Estado
                 </th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">
                   Acciones
                 </th>
               </tr>
@@ -202,10 +204,10 @@ export default function AdminUsuariosPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableRegion>
       </div>
 
-      {loading && <p className="text-zinc-500">Cargando usuarios...</p>}
+      {loading && <p className="text-zinc-400">Cargando usuarios...</p>}
     </div>
   );
 }
