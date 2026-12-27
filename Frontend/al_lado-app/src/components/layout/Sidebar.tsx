@@ -60,7 +60,9 @@ export default function TrabajadorSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-full shrink-0 border-b border-[#2e2e33] bg-[#111] p-3 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-64 md:overflow-y-auto md:border-r md:border-b-0 md:p-4">
+    <aside
+      aria-label="Espacio trabajador"
+      className="w-full shrink-0 border-b border-[#2e2e33] bg-[#111] p-3 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-64 md:overflow-y-auto md:border-r md:border-b-0 md:p-4">
       <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#2e2e33] bg-[#171718] px-3 py-2.5">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffc107]/15 text-[#ffc107]">
           <Briefcase className="h-4 w-4" />
@@ -73,7 +75,10 @@ export default function TrabajadorSidebar() {
         </div>
       </div>
 
-      <nav className="flex gap-3 overflow-x-auto pb-1 md:block md:space-y-4 md:pb-0">
+      <nav
+        aria-label="Menú del trabajador"
+        className="flex gap-3 overflow-x-auto pb-1 md:block md:space-y-4 md:pb-0"
+      >
         {MENU_ITEMS.map((grupo) => {
           const GroupIcon = grupo.icon;
           return (
