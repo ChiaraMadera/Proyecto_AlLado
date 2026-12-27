@@ -8,7 +8,7 @@ los casos de la corrida que todavia no estaban en la planilla se anexan con su
 trazabilidad, sus pasos y su evidencia.
 
 Uso:
-  python3 Testing/e2e/scripts/actualizar_planilla.py
+  python3 Testing/scripts/actualizar_planilla.py
 
 Opciones:
   --informe    XML del informe consolidado (por defecto, el ultimo generado)
@@ -25,9 +25,9 @@ import sys
 
 import openpyxl
 
-# El catalogo estatico de los casos de API (Testing/e2e/casos_api.json) es la
+# El catalogo estatico de los casos de API (Testing/scripts/casos_api.json) es la
 # fuente de las definiciones: la planilla y el ejecutor leen el mismo archivo.
-CATALOGO_API = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "casos_api.json")
+CATALOGO_API = os.path.join(os.path.dirname(os.path.abspath(__file__)), "casos_api.json")
 
 
 def catalogo_api():

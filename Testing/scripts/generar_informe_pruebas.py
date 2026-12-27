@@ -2,7 +2,6 @@
 """Genera el informe consolidado de resultados de pruebas en PDF.
 
 Recolecta:
-  * Suite E2E de interfaz (Selenium + JUnit 5)  -> Testing/e2e/target/surefire-reports
   * Suite de backend (JUnit 5 + Spring Boot Test) -> Backend/target/surefire-reports
   * Planilla de casos ejecutada con Postman     -> xlsx de la planilla
 
@@ -11,7 +10,10 @@ y los vuelca en una tabla general con el formato de la planilla oficial
 Pasos de Ejecucion, Resultado Esperado, Prioridad, Resultado Real, Estado, Evidencia),
 separada por tipo de prueba y categorizada por area tecnica.
 
-Uso:  python3 generar_informe_pruebas.py [--salida RUTA.pdf]
+La suite E2E de interfaz es Testing/e2e-playwright y publica su propio informe
+(results/ de esa carpeta); este generador no la incluye.
+
+Uso:  python3 Testing/scripts/generar_informe_pruebas.py [--salida RUTA.pdf]
 """
 import argparse
 import datetime
@@ -37,7 +39,6 @@ PLANILLA_REPO = f"{AL_LADO}/Testing/Planilla de Test Cases v2(2).xlsx"
 PLANILLA_DESCARGAS = "/home/Alfredo/Descargas/AlLado - Planilla de Test Cases v2(2).xlsx"
 PLANILLA = PLANILLA_REPO if os.path.isfile(PLANILLA_REPO) else PLANILLA_DESCARGAS
 DESTINO_DIR = os.path.join(os.getcwd(), "plan_de_pruebas")
-ORIGEN_EVIDENCIAS = f"{AL_LADO}/Testing/e2e/target/e2e-evidencias"
 CARPETA_EVIDENCIAS = "evidencias"
 
 COLUMNAS = [
@@ -50,7 +51,6 @@ COLUMNAS = [
 ANCHOS = [58, 62, 92, 44, 46, 78, 78, 78, 78, 30, 84, 30, 62]
 
 CATEGORIAS = OrderedDict([
-    ("Frontend - E2E de interfaz (Selenium)", []),
     ("Frontend web - Pruebas unitarias (Vitest)", []),
     ("Frontend movil - Pruebas unitarias (jest-expo)", []),
     ("Backend - Seguridad y autorizacion", []),
@@ -185,32 +185,6 @@ def leer_surefire(directorio):
     return resultados
 
 
-def leer_display_names(raiz_java):
-    """Extrae los @DisplayName de clase y de metodo de los archivos Java."""
-    mapa = {}
-    if not os.path.isdir(raiz_java):
-        return mapa
-    for carpeta, _, archivos in os.walk(raiz_java):
-        for archivo in archivos:
-            if not archivo.endswith(".java"):
-                continue
-            ruta = os.path.join(carpeta, archivo)
-            with open(ruta, encoding="utf-8") as f:
-                texto = f.read()
-            clase = os.path.splitext(archivo)[0]
-            bloque_clase = re.search(
-                r"@DisplayName\(\"([^\"]+)\"\)\s*(?:@[\w.]+\([^)]*\)\s*)*class\s+" + clase,
-                texto)
-            nombre_clase = bloque_clase.group(1) if bloque_clase else clase
-            metodos = {}
-            for coincidencia in re.finditer(
-                    r"@DisplayName\(\"([^\"]+)\"\)\s*(?:@[\w.]+\([^)]*\)\s*)*void\s+(\w+)\s*\(",
-                    texto):
-                metodos[coincidencia.group(2)] = coincidencia.group(1)
-            mapa[clase] = {"clase": nombre_clase, "metodos": metodos}
-    return mapa
-
-
 def SplitCamelCase(texto):
     """'rechazaOportunidadAjena' -> 'rechaza Oportunidad Ajena'."""
     texto = texto.replace("_", " ")
@@ -232,143 +206,6 @@ def valor_esperado(descripcion, estado):
     if estado == "PASS":
         return f"La pantalla refleja {descripcion[0].lower() + descripcion[1:]}."
     return f"El sistema debe impedir o corregir: {descripcion[0].lower() + descripcion[1:]}."
-
-
-def clasificar_e2e(resultado, display):
-    """Determina la categoria y el tipo de un caso E2E."""
-    clase = resultado["clase"]
-    if "AdminAccess" in clase or "ProtectedRoute" in clase:
-        return "Frontend - E2E de interfaz (Selenium)", "Seguridad", "Negativa (RBAC)"
-    if "Login" in clase:
-        return "Frontend - E2E de interfaz (Selenium)", "Funcional", "Positivo"
-    if "Register" in clase:
-        return "Frontend - E2E de interfaz (Selenium)", "Valor Límite", "Positivo y negativa"
-    if "Postulation" in clase:
-        return "Frontend - E2E de interfaz (Selenium)", "Funcional", "Positivo y negativa"
-    if "Opportunities" in clase:
-        return "Frontend - E2E de interfaz (Selenium)", "Funcional", "Positivo"
-    if "Community" in clase or "Forum" in clase:
-        return "Frontend - E2E de interfaz (Selenium)", "Funcional", "Positivo"
-    return "Frontend - E2E de interfaz (Selenium)", "Funcional", "Positivo"
-
-
-# Area E2E -> (rol de sesion, datos de entrada, pasos de ejecucion)
-AREA_E2E = {
-    "Login": (
-        "Sin sesion en el navegador.",
-        "trabajador@demo.com / empleador@demo.com / Clave123!",
-        "1. Abrir /login.\n"
-        "2. Cargar el email y la contrasena.\n"
-        "3. Enviar el formulario.\n"
-        "4. Verificar la URL de destino y la sesion persistida."),
-    "AdminAccess": (
-        "Sin sesion en el navegador.",
-        "admin@allado.com y trabajador@demo.com / Clave123!",
-        "1. Abrir /acceso-admin (o /admin/dashboard sin sesion).\n"
-        "2. Cargar las credenciales del rol evaluado.\n"
-        "3. Enviar el formulario.\n"
-        "4. Verificar el acceso permitido o el mensaje de rechazo."),
-    "ProtectedRoute": (
-        "Sesion iniciada con el rol indicado.",
-        "empleador@demo.com / Clave123!",
-        "1. Iniciar sesion con el rol del caso.\n"
-        "2. Navegar a la ruta protegida del area de trabajador.\n"
-        "3. Verificar la redireccion aplicada por el guard."),
-    "Register": (
-        "Sin sesion en el navegador.",
-        "Nombre, apellido, email unico, telefono y contrasena de 7 u 8 caracteres.",
-        "1. Abrir /register.\n"
-        "2. Elegir el rol de la cuenta.\n"
-        "3. Completar los datos personales y la contrasena.\n"
-        "4. Enviar y verificar el alta o el rechazo."),
-    "Opportunities": (
-        "Sesion iniciada como ROLE_TRABAJADOR.",
-        "Listado de oportunidades activas de la base QA (dump del proyecto).",
-        "1. Abrir /trabajador/oportunidades.\n"
-        "2. Aplicar el filtro o la busqueda evaluada.\n"
-        "3. Contrastar las tarjetas visibles con lo que devuelve la API."),
-    "Postulation": (
-        "Sesion iniciada como ROLE_TRABAJADOR; oportunidad creada por la API.",
-        "Remuneracion, plazo en dias y mensaje de la propuesta.",
-        "1. Abrir el detalle de la oportunidad.\n"
-        "2. Completar la propuesta en el modal.\n"
-        "3. Enviar y verificar el resultado."),
-    "Community": (
-        "Sesion iniciada como ROLE_TRABAJADOR.",
-        "Publicaciones del foro cargadas desde la base QA.",
-        "1. Abrir /trabajador/comunidad.\n"
-        "2. Contrastar las publicaciones visibles con las de la API.\n"
-        "3. Crear una publicacion y verificar la confirmacion."),
-    "Forum": (
-        "Sesion iniciada con una cuenta de otro barrio.",
-        "Publicacion creada por una cuenta del barrio Centro.",
-        "1. Iniciar sesion con la cuenta de otro barrio.\n"
-        "2. Abrir /trabajador/comunidad.\n"
-        "3. Verificar que no se listan publicaciones ajenas."),
-}
-
-
-def area_e2e(clase):
-    for clave in AREA_E2E:
-        if clave in clase:
-            return clave
-    return "Login"
-
-
-def copiar_evidencias(destino_dir):
-    """Copia las capturas de la suite E2E junto al informe.
-
-    Se fusiona con lo que ya este en la carpeta (las evidencias de API, base de
-    datos y backend las genera otro script), de modo que no se pisa nada.
-    Asi la ruta que aparece en la celda "Evidencia" ("evidencias/.../captura.png")
-    resuelve desde la carpeta del informe, y no desde el modulo E2E.
-    """
-    import shutil
-    origen = ORIGEN_EVIDENCIAS
-    destino = os.path.join(destino_dir, CARPETA_EVIDENCIAS)
-    if os.path.isdir(origen):
-        os.makedirs(destino, exist_ok=True)
-        shutil.copytree(origen, destino, dirs_exist_ok=True)
-    return destino
-
-
-def construir_casos_e2e(resultados, display, entorno):
-    casos = []
-    for resultado in resultados:
-        clase_simple = resultado["clase"].split(".")[-1]
-        info = display.get(clase_simple, {})
-        nombre = info.get("metodos", {}).get(resultado["metodo"])
-        if not nombre:
-            nombre = SplitCamelCase(resultado["metodo"])
-        coincidencia = re.match(r"(TC-[A-Z]+-\d+[a-z]?)\s*:\s*(.+)", nombre)
-        id_caso = coincidencia.group(1) if coincidencia else f"E2E-{clase_simple}"
-        descripcion = coincidencia.group(2) if coincidencia else nombre
-        categoria, tipo, tecnica = clasificar_e2e(resultado, info)
-        precondiciones, datos, pasos = AREA_E2E.get(area_e2e(clase_simple), AREA_E2E["Login"])
-        carpeta = f"{clase_simple}.{resultado['metodo']}"
-        evidencia_rel = f"{CARPETA_EVIDENCIAS}/{carpeta}/captura.png"
-        evidencia_abs = os.path.join(ORIGEN_EVIDENCIAS, carpeta, "captura.png")
-        if resultado["estado"] == "SKIP" or not os.path.isfile(evidencia_abs):
-            evidencia_rel = "Sin captura: caso deshabilitado"
-            evidencia_abs = ""
-        casos.append({
-            "id": id_caso,
-            "trazabilidad": info.get("clase", ""),
-            "descripcion": descripcion[0].upper() + descripcion[1:] if descripcion else descripcion,
-            "tipo": f"{tipo} (E2E)",
-            "tecnica": tecnica,
-            "precondiciones": precondiciones + "\nAmbiente QA desplegado (ver seccion 3).",
-            "datos": datos,
-            "pasos": pasos,
-            "esperado": valor_esperado(descripcion, resultado["estado"]),
-            "prioridad": "Alta",
-            "real": resultado_real(resultado),
-            "estado": resultado["estado"],
-            "evidencia": evidencia_rel,
-            "evidencia_abs": evidencia_abs,
-            "categoria": categoria,
-        })
-    return casos
 
 
 # Paquete/clase del backend -> (trazabilidad, pasos)
@@ -591,8 +428,8 @@ def construir_casos_backend(resultados, entorno):
     return casos
 
 
-RUTA_RESULTADOS_API = f"{AL_LADO}/Testing/e2e/target/resultados_api.json"
-RUTA_CATALOGO_API = f"{AL_LADO}/Testing/e2e/casos_api.json"
+RUTA_RESULTADOS_API = f"{AL_LADO}/Testing/scripts/target/resultados_api.json"
+RUTA_CATALOGO_API = f"{AL_LADO}/Testing/scripts/casos_api.json"
 
 
 def leer_resultados_api():
@@ -854,7 +691,7 @@ def construir_pdf(casos, entorno, ruta_salida):
         story.append(PageBreak())
         story.append(Paragraph("5. Anexo: capturas de pantalla por caso", seccion))
         story.append(Paragraph(
-            "Una pagina por caso de la suite E2E, con la captura que quedo "
+            "Una pagina por caso con captura, con la imagen que quedo "
             "registrada durante la ejecucion. Es la evidencia que el plan de "
             "pruebas exige linkear por caso (seccion 9 de Testing.md).", cuerpo))
         story.append(Spacer(1, 6))
@@ -1074,24 +911,17 @@ def main():
         "backend": os.environ.get("E2E_API_URL", "http://localhost:8081"),
         "bd": "jdbc:postgresql://localhost:5433/al_lado_db (dump del proyecto)",
         "perfil_backend": "spring.profiles.active=e2e",
-        "navegador": os.environ.get(
-            "E2E_BROWSER", "chrome").capitalize() + " (Chrome for Testing, headless)",
-        "suite_e2e": "Selenium 4.49 + JUnit 5.13 (Testing/e2e)",
         "suite_backend": "JUnit 5.13 + Spring Boot Test 3.2.5 (Backend)",
     }
 
     casos = []
 
-    resultados_e2e = leer_surefire(f"{AL_LADO}/Testing/e2e/target/surefire-reports")
-    display = leer_display_names(f"{AL_LADO}/Testing/e2e/src/test/java")
-    casos_e2e = construir_casos_e2e(resultados_e2e, display, entorno)
-
     resultados_back = leer_surefire(f"{AL_LADO}/Backend/target/surefire-reports")
     casos_back = construir_casos_backend(resultados_back, entorno)
 
     # La planilla oficial ya contiene (tras `actualizar_planilla.py`) los casos de
-    # E2E y de regresion del backend. Al informe solo se le agregan los que aporta
-    # ella y que no cubren ya los otros dos bloques, para no duplicar filas.
+    # regresion del backend. Al informe solo se le agregan los que aporta
+    # ella y que no cubren ya los otros bloques, para no duplicar filas.
     # La comparacion ignora el sufijo de variante (a, b, c...) que agrega el
     # passage de unicidad mas abajo.
     casos += construir_casos_frontend(
@@ -1103,13 +933,10 @@ def main():
 
     casos_catalogo = construir_casos_catalogo(casos, entorno)
 
-    ya_cubiertos_clave = {clave_caso(caso) for caso in casos_e2e}
-    ya_cubiertos_clave |= {clave_caso(caso) for caso in casos_back}
+    ya_cubiertos_clave = {clave_caso(caso) for caso in casos_back}
     ya_cubiertos_clave |= {clave_caso(caso) for caso in casos if caso["id"].startswith("FE")}
-    ya_cubiertos_id = {id_base(caso["id"]) for caso in casos_e2e}
-    ya_cubiertos_id |= {id_base(caso["id"]) for caso in casos_back}
+    ya_cubiertos_id = {id_base(caso["id"]) for caso in casos_back}
     ya_cubiertos_id |= {id_base(caso["id"]) for caso in casos if caso["id"].startswith("FE")}
-    ya_cubiertos_id |= {v for caso in casos_e2e for v in variantes_de_id(caso["id"])}
     ya_cubiertos_id |= {v for caso in casos_back for v in variantes_de_id(caso["id"])}
     ya_cubiertos_id |= {v for caso in casos if caso["id"].startswith("FE")
                         for v in variantes_de_id(caso["id"])}
@@ -1121,7 +948,6 @@ def main():
          and not (variantes_de_id(caso["id"]) & ya_cubiertos_id)]
     )
     casos += casos_catalogo
-    casos += casos_e2e
     casos += casos_back
 
     for caso in casos:
@@ -1142,7 +968,6 @@ def main():
             caso["descripcion"] = f"{caso['descripcion']} [variante {sufijo.upper()}]"
 
     os.makedirs(os.path.dirname(args.salida), exist_ok=True)
-    copiar_evidencias(os.path.dirname(args.salida))
     base = os.path.splitext(args.salida)[0]
     construir_pdf(casos, entorno, args.salida)
     construir_xml(casos, entorno, base + ".xml")

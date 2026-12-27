@@ -13,7 +13,7 @@
 | Backend | `Backend/src/test` | JUnit 5 + Mockito | 162 | reglas de negocio, autorización, contrato HTTP |
 | Web | `Frontend/al_lado-app/src` | Vitest + RTL | 43 | sesión, capa HTTP, servicios, componentes con datos de contacto |
 | Móvil | `Frontend/al-lado-mobile/{src,app}` | jest-expo + RNTL | 25 | sesión, capa HTTP, servicios, pantalla de comunidad |
-| Interfaz completa | `Testing/e2e` | Selenium 4 | 30 | flujos reales en navegador |
+| Interfaz completa | `Testing/e2e-playwright` | Playwright Test + TypeScript | 7 | flujos reales en navegador |
 
 Las suites de frontend también entran al **informe consolidado** y a la **planilla
 oficial**: cada runner deja un JUnit XML (`test-results/junit.xml`) que el generador
@@ -127,7 +127,7 @@ cd Frontend/al_lado-app && npx tsc --noEmit && npm run build
 cd Frontend/al-lado-mobile && npx tsc --noEmit
 
 # Suite de interfaz (necesita backend + frontend levantados)
-cd Testing/e2e && mvn test
+cd Testing/e2e-playwright && npm test
 ```
 
 ---

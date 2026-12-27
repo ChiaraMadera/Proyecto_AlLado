@@ -171,8 +171,9 @@ requerimiento, para que el equipo lo trackee.
 | **TC-POS-004** | Persiste una remuneración 0 o negativa | `PostulacionLimiteTest.crearPostulacion_deberiaAceptarRemuneracionCeroHoy` |
 | **TC-SEC-002** | El foro devuelve publicaciones de otros barrios | `PublicacionForoServiceImplTest.obtenerTodas_noDeberiaFiltrarPorBarrio` |
 
-Además, el caso E2E `TC-SEC-002` está deshabilitado en la suite de Selenium por
-el mismo motivo, y la planilla oficial mantiene `TC-POS-004` y `TC-DB-002` en
+Además, el caso E2E `TC-SEC-002` quedó deshabilitado en la suite de Selenium por
+el mismo motivo (esa suite se retiró en el issue #124; la E2E oficial es
+`Testing/e2e-playwright`), y la planilla oficial mantiene `TC-POS-004` y `TC-DB-002` en
 estado `FAIL`.
 
 ---
@@ -264,7 +265,7 @@ que corre contra PostgreSQL real.
 | `Backend/src/main/resources/application-e2e.properties` | Perfil E2E sobre PostgreSQL real (puerto 5433) | La app usa bloqueos pesimistas (`FOR NO KEY UPDATE`) que H2 no soporta |
 | `Backend/src/main/resources/application-e2e-h2.properties` | Perfil alternativo sobre H2 en memoria (puerto 8082) | Máquinas sin PostgreSQL |
 | `Backend/src/main/resources/seed-e2e.sql` | Seed determinista para el perfil H2 | Datos mínimos para QA |
-| `Testing/e2e/scripts/preparar_base_qa.py` | Carga `datos/al_lado_db.sql` en la base de QA y fija las contraseñas de las cuentas de rol | Entorno reproducible |
+| `Testing/scripts/preparar_base_qa.py` | Carga `datos/al_lado_db.sql` en la base de QA y fija las contraseñas de las cuentas de rol | Entorno reproducible |
 
 Ninguno de estos cambios altera el comportamiento de la aplicación en su perfil
 por defecto (`application.properties`): solo agregan perfiles de QA.
@@ -299,7 +300,7 @@ documentados) · 2 SKIP · 0 ERROR**.
 La **planilla oficial** (`Testing/Planilla de Test Cases v2(2).xlsx`, ahora en el
 repositorio) quedó con los mismos casos y su `Estado`, `Resultado Real` y
 `Evidencia`: **280 filas, 276 PASS · 2 FAIL · 2 SKIP, sin duplicados**. Se actualiza
-con `python3 Testing/e2e/scripts/actualizar_planilla.py` (idempotente).
+con `python3 Testing/scripts/actualizar_planilla.py` (idempotente).
 
 > Ese consolidado (PDF/XML/XLSX) cubre **backend + E2E + API/BD**. Las suites
 > unitarias de los frontends (43 web + 25 móvil) se reportan por separado, con sus
@@ -309,15 +310,15 @@ con `python3 Testing/e2e/scripts/actualizar_planilla.py` (idempotente).
 Se regeneran con:
 
 ```bash
-python3 Testing/e2e/scripts/generar_evidencias.py
-python3 Testing/e2e/scripts/generar_informe_pruebas.py
+python3 Testing/scripts/generar_evidencias.py
+python3 Testing/scripts/generar_informe_pruebas.py
 ```
 
 ### Qué muestra cada tipo de evidencia
 
 | Tipo de evidencia | Contenido de la captura |
 |---|---|
-| **E2E (Selenium)** | La pantalla real de la aplicacion en el momento del caso |
+| **E2E (Selenium, histórica)** | La pantalla real de la aplicacion en el momento del caso. La suite se retiró en el issue #124: estas capturas quedan como evidencia histórica y el generador ya no las produce; la E2E vigente (`Testing/e2e-playwright`) deja las suyas en `results/` |
 | **API** | El intercambio HTTP real: metodo, URL, cabeceras, cuerpo de la peticion, codigo de respuesta y cuerpo de la respuesta. Contrasta con el resultado esperado de la planilla |
 | **Base de datos** | La cadena de llamadas del caso (por ejemplo, alta + borrado) y la comprobacion posterior de no persistencia |
 | **Backend (JUnit + Mockito)** | Ficha del caso: clase, metodo, tipo, estado, duracion, detalle y la referencia al reporte de Surefire |

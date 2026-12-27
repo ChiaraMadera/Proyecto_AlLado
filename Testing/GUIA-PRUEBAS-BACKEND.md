@@ -20,7 +20,7 @@ existentes. No son estilos distintos: son **el** estilo del proyecto.
 | **Contrato HTTP** | `@WebMvcTest(Controlador.class)` | Código de estado, JSON, paginación, matriz por rol | Servicio `@MockBean` |
 
 **Nunca** se levanta el contexto completo de Spring para probar lógica de negocio:
-eso se hace en la suite E2E (`Testing/e2e`), no acá.
+eso se hace en la suite E2E (`Testing/e2e-playwright`), no acá.
 
 ### 1.2 Reglas de escritura
 
@@ -239,7 +239,7 @@ no es el titular debe recibir `403`.
 - **No** se levanta el contexto completo de Spring (`@SpringBootTest`) salvo el test de
   arranque `AlLadoProjectApplicationTests`, que existe para detectar que la aplicación
   arranca.
-- **No** se prueba la interfaz: eso es la suite E2E de Selenium en `Testing/e2e`.
+- **No** se prueba la interfaz: eso es la suite E2E de Playwright en `Testing/e2e-playwright`.
 
 ---
 
@@ -272,16 +272,17 @@ Hoy la versión vigente está versionada y los scripts la leen desde el repo
 
 ```bash
 # 1. Regenerar evidencias (API/BD reales + fichas del backend) e informe
-python3 Testing/e2e/scripts/generar_evidencias.py
-python3 Testing/e2e/scripts/generar_informe_pruebas.py
+python3 Testing/scripts/generar_evidencias.py
+python3 Testing/scripts/generar_informe_pruebas.py
 
 # 2. Volcar los resultados de la corrida a la planilla
-python3 Testing/e2e/scripts/actualizar_planilla.py
+python3 Testing/scripts/actualizar_planilla.py
 ```
 
 `actualizar_planilla.py` escribe `Resultado Real`, `Estado` y `Evidencia` en las
 filas que comparten identificador y **anexa** los casos de la corrida que todavía
-no estaban (E2E y regresión del backend), con su trazabilidad y su evidencia.
+no estaban (regresión del backend y frontends), con su trazabilidad y su evidencia.
+La suite E2E (`Testing/e2e-playwright`) publica su propio informe en `results/`.
 Es idempotente: correrlo dos veces no duplica filas ni mueve resultados.
 
 Para ver qué haría sin escribir: `--simular`. Para no anexar casos nuevos:
@@ -299,7 +300,8 @@ Al cerrar el ciclo de pruebas, cada fila de la planilla oficial
 
 - **Resultado Real**: la observación concreta del test (mensaje de error, código HTTP).
 - **Estado**: `PASS`, `FAIL` o `SKIP`.
-- **Evidencia**: ruta del reporte de Surefire o de la captura de la suite E2E.
+- **Evidencia**: ruta del reporte de Surefire o de la captura de la suite E2E
+  (`Testing/e2e-playwright/results/`).
 
-El generador `Testing/e2e/scripts/generar_informe_pruebas.py` arma el informe
+El generador `Testing/scripts/generar_informe_pruebas.py` arma el informe
 consolidado en PDF, XML y hoja de cálculo a partir de estos mismos resultados.

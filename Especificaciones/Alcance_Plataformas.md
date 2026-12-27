@@ -110,7 +110,7 @@
 
 Esta matriz verifica **ruta alcanzable y contrato**. La cobertura de prueba por
 función no se duplica acá: vive en `Especificaciones/Testing.md` (casos `TC-*`) y
-en `Testing/e2e/casos_api.json`. Una función nueva se considera soportada recién
+en `Testing/scripts/casos_api.json`. Una función nueva se considera soportada recién
 cuando tiene las tres cosas; hoy las filas marcadas **No** son justamente las que
 no tienen recorrido ni caso ejecutable.
 

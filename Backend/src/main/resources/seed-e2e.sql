@@ -1,5 +1,5 @@
 -- Seed determinista para el perfil E2E (H2 en memoria, ver application-e2e.properties).
--- Datos minimos y estables para que la suite Selenium tenga precondiciones reproducibles.
+-- Datos minimos y estables para que la suite E2E (Testing/e2e-playwright) tenga precondiciones reproducibles.
 --
 -- Las contrasenas de todas las cuentas son "Clave123!" (BCrypt strength 10).
 --
