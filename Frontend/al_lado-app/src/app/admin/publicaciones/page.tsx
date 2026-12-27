@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { ScrollableRegion } from '@/components/ui/ScrollableRegion';
 import { comunidadService } from '@/features/comunidad/services/comunidadService';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/utils';
@@ -55,7 +56,7 @@ export default function AdminPublicacionesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-white">Panel de Moderación</h1>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-zinc-400">
           Gestión de reportes · GET /reportes · PUT /reportes/{'{id}'}/resolver (ADMIN)
         </p>
       </div>
@@ -66,8 +67,12 @@ export default function AdminPublicacionesPage() {
         </div>
       )}
 
-      <div className="mb-4 max-w-xs">
+      <div className="mb-4 max-w-xs space-y-2">
+        <label htmlFor="filtro-estatus" className="block text-xs font-medium text-zinc-300">
+          Filtrar reportes por estado
+        </label>
         <select
+          id="filtro-estatus"
           value={filtroEstatus}
           onChange={(e) => setFiltroEstatus(e.target.value)}
           className={
@@ -84,21 +89,21 @@ export default function AdminPublicacionesPage() {
       </div>
 
       <div className="bg-[#1a1a1c] rounded-2xl border border-[#2e2e33] overflow-hidden">
-        <div className="overflow-x-auto">
+        <ScrollableRegion label="Tabla de reportes">
           <table className="w-full">
             <thead>
               <tr className="border-b border-[#2e2e33]">
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">ID</th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">Tipo</th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">ID</th>
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">Tipo</th>
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">
                   Contenido
                 </th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">
                   Motivo
                 </th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">Autor</th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">Fecha</th>
-                <th className="text-left p-4 text-sm font-medium text-zinc-500">
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">Autor</th>
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">Fecha</th>
+                <th className="text-left p-4 text-sm font-medium text-zinc-400">
                   Estatus
                 </th>
               </tr>
@@ -123,10 +128,10 @@ export default function AdminPublicacionesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableRegion>
       </div>
 
-      {loading && <p className="text-zinc-500">Cargando reportes...</p>}
+      {loading && <p className="text-zinc-400">Cargando reportes...</p>}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { comunicadosService } from '@/features/comunidad/services/moderacionServ
 import { Feedback } from '@/features/admin/components/Feedback';
 import { PageHeader, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 
 export default function NuevoComunicadoPage() {
@@ -37,7 +37,10 @@ export default function NuevoComunicadoPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/comunicados" className="text-sm text-zinc-400">
+      <Link
+        href="/admin/comunicados"
+        className="inline-flex min-h-6 items-center text-sm text-zinc-400 hover:text-white"
+      >
         ← Volver a Comunicados
       </Link>
       <PageHeader
@@ -89,10 +92,10 @@ export default function NuevoComunicadoPage() {
             <Button type="submit" disabled={mutation.isPending || !userId}>
               {mutation.isPending ? 'Publicando…' : 'Crear comunicado'}
             </Button>
-            <Link href="/admin/comunicados">
-              <Button type="button" variant="outline">
-                Volver sin crear
-              </Button>
+            {/* Enlace con estilo de botón: un <button> dentro del enlace tapaba su
+                área propia (target-size, #118) y anidaba dos controles. */}
+            <Link href="/admin/comunicados" className={buttonVariants({ variant: 'outline' })}>
+              Volver sin crear
             </Link>
           </div>
         </form>

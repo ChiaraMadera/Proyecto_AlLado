@@ -18,7 +18,10 @@ export default function TrabajadorBottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-allado-card border-t border-allado-border z-50 px-2 sm:px-4 py-2 flex justify-between items-center shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+    <nav
+      aria-label="Accesos rápidos"
+      className="md:hidden fixed bottom-0 left-0 right-0 bg-allado-card border-t border-allado-border z-50 px-2 sm:px-4 py-2 flex justify-between items-center shadow-[0_-2px_10px_rgba(0,0,0,0.05)]"
+    >
       {BOTTOM_NAV_ITEMS.map((item) => {
         const isActive = pathname.startsWith(item.href);
         const Icon = item.icon;

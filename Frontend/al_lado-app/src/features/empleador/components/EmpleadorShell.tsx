@@ -82,7 +82,7 @@ export function EmpleadorShell({ children }: { children: ReactNode }) {
     return <p role="alert">No pudimos identificar tu cuenta. Volvé a iniciar sesión.</p>;
   return (
     <div className="flex min-h-[calc(100vh-7rem)] gap-6">
-      <aside className="hidden w-full shrink-0 border-b border-[#2e2e33] bg-[#111] p-3 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-64 md:overflow-y-auto md:border-r md:border-b-0 md:p-4 lg:flex lg:flex-col">
+      <aside aria-label="Espacio empleador" className="hidden w-full shrink-0 border-b border-[#2e2e33] bg-[#111] p-3 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-64 md:overflow-y-auto md:border-r md:border-b-0 md:p-4 lg:flex lg:flex-col">
         <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#2e2e33] bg-[#171718] px-3 py-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffc107]/15 text-[#ffc107]">
             <Building2 className="h-4 w-4" />
@@ -95,7 +95,7 @@ export function EmpleadorShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-4">
+        <nav aria-label="Menú del empleador" className="flex-1 space-y-4">
           {MENU_ITEMS.map((grupo) => {
             const GroupIcon = grupo.icon;
             return (
@@ -164,6 +164,7 @@ export function EmpleadorShell({ children }: { children: ReactNode }) {
           {open && (
             <nav
               id="employer-mobile-nav"
+              aria-label="Menú del empleador (móvil)"
               className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#171716] p-3"
             >
               {MENU_ITEMS.flatMap((grupo) =>

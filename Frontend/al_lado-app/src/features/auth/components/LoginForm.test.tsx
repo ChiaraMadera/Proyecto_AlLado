@@ -52,7 +52,8 @@ describe('LoginForm', () => {
 
     fireEvent.change(screen.getByLabelText(/correo/i), { target: { value: 'ana@mail.com' } });
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave123!' } });
-    fireEvent.click(screen.getByRole('button', { name: /entrar/i }));
+    // El botón de envío dice "Ingresar" (el de mostrar contraseña no coincide).
+    fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     await waitFor(() => expect(mockLogin).toHaveBeenCalledWith({
       email: 'ana@mail.com',
@@ -67,17 +68,15 @@ describe('LoginForm', () => {
 
     fireEvent.change(screen.getByLabelText(/correo/i), { target: { value: 'ana@mail.com' } });
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'clave' } });
-    fireEvent.click(screen.getByRole('button', { name: /entrar/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 
-    await waitFor(() =>
-      expect(screen.getByText(/credenciales inválidas/i)).toBeInTheDocument(),
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/credenciales inválidas/i);
   });
 
   it('no llama al login si los campos están vacíos', async () => {
     renderLogin();
 
-    fireEvent.click(screen.getByRole('button', { name: /entrar/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     await waitFor(() => expect(mockLogin).not.toHaveBeenCalled());
   });

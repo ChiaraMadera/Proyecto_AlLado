@@ -73,6 +73,7 @@ export function AdminNavigation() {
 
   return (
     <aside
+      aria-label="Panel de administración"
       className={
         'w-full shrink-0 border-b border-[#2e2e33] bg-[#111] p-3 ' +
         'md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-64 ' +

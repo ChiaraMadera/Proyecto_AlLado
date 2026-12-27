@@ -58,7 +58,11 @@ export function OportunidadFormModal({ isOpen, onClose, onSuccess }: Oportunidad
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Publicar Nueva Oportunidad Laboral">
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">{error}</div>}
+        {error && (
+          <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
+            {error}
+          </div>
+        )}
         <div>
           <label htmlFor="oferta-titulo" className="block text-sm font-medium mb-1">Título del puesto o tarea</label>
           <Input id="oferta-titulo" required value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Ej: Reparación eléctrica doméstica" />

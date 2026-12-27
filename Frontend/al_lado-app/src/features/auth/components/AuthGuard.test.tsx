@@ -48,7 +48,8 @@ describe('AuthGuard', () => {
 
     renderGuard({});
 
-    expect(screen.getByRole('presentation')).toBeInTheDocument();
+    // El indicador de carga se anuncia como estado (WCAG 4.1.3).
+    expect(screen.getByRole('status')).toHaveTextContent(/cargando sesión/i);
     expect(screen.queryByTestId('contenido')).not.toBeInTheDocument();
   });
 
