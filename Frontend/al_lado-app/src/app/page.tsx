@@ -1,10 +1,10 @@
-'use client';
-
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import MemberHome from '@/features/home/components/MemberHome';
+import { HomeSwitch } from '@/features/home/components/HomeSwitch';
 import { PublicHome } from '@/features/home/components/PublicHome';
 
+/**
+ * Home (componente de servidor, #100 / AL-FE-011): la portada pública se renderiza en
+ * el servidor y `HomeSwitch` la reemplaza por el inicio del miembro si hay sesión.
+ */
 export default function HomePage() {
-  const { user } = useAuth();
-  return user ? <MemberHome /> : <PublicHome />;
+  return <HomeSwitch publicHome={<PublicHome />} />;
 }

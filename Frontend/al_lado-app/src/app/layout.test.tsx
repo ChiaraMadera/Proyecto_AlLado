@@ -17,6 +17,7 @@ function renderLayout() {
   );
   const doc = new DOMParser().parseFromString(html, 'text/html');
   document.body.innerHTML = doc.body.innerHTML;
+  return doc;
 }
 
 describe('RootLayout', () => {
@@ -39,5 +40,17 @@ describe('RootLayout', () => {
 
     // El enlace tiene que ser el primer destino del tabulador.
     expect(enlace.compareDocumentPosition(navegacion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('abre la conexión con la API antes de hidratar (preconnect, #100)', () => {
+    const doc = renderLayout();
+
+    const hints = [...doc.head.querySelectorAll('link[rel="preconnect"]')];
+
+    // Sin NEXT_PUBLIC_API_URL en los tests, el origen es el valor por defecto de la app.
+    expect(hints.map((link) => link.getAttribute('href'))).toEqual(['http://localhost:8080']);
+    // axios no manda cookies: la conexión tiene que ser del pool CORS anónimo.
+    // (DOMParser crea otro documento: se lee el atributo en lugar de usar toHaveAttribute.)
+    expect(hints[0].getAttribute('crossorigin')).toBe('');
   });
 });
