@@ -22,7 +22,7 @@
 | Frontend web (Vitest/RTL) | 30 archivos `.test.ts/tsx` | 16/11/2026 | Suite activa; cifra anterior (45) era sobreestimada |
 | Frontend móvil (Jest/RNTL) | 0 archivos de test | 16/11/2026 | `package.json` define Jest pero no hay tests implementados; la cifra anterior (27) era aspiracional |
 | E2E web (Playwright, oficial Sprint 4) | 7 casos | 10/11/2026 | 7/7 en verde (`Testing/e2e-playwright/`) |
-| E2E web (Selenium + axe, legado) | 32 en código | 22/10/2026 | 30 resultados: 28 PASS, 2 SKIP; sin mantenimiento (`Frontend/al_lado-app/e2e/`) |
+| E2E web (Selenium + axe, retirada) | — | 22/10/2026 | Suite eliminada del repositorio (issue #124); la E2E oficial es `Testing/e2e-playwright/`. Su última corrida (30 resultados: 28 PASS, 2 SKIP) queda registrada en el informe versionado `plan_de_pruebas/AlLado - Informe de Resultados de Pruebas.{pdf,xml,xlsx}` y en la planilla (filas con Tipo `… (E2E)`); sus capturas no se versionaron y el código queda en el historial de git (padre del commit 9ca7780) |
 | Postman API | 41 requests / 31 casos API+BD | 29/10/2026 | ejecución manual registrada: 29 PASS, 2 FAIL; colección y environment versionados; sin reporte Newman |
 
 > **Suite E2E oficial (Sprint 4):** `Testing/e2e-playwright/` — Playwright Test + TypeScript + POM, **7/7 casos en verde** (10/11/2026), con reporte HTML, capturas y trazabilidad en `results/`. La carpeta `Frontend/al_lado-app/e2e/` queda como legado sin mantenimiento.
@@ -123,7 +123,7 @@ implementados, omitidos por defecto conocido y pendientes de ejecución real.
 | HU-09 (notificación por postulación) | RF-11/RF-12* | **TC-NOTIF-001** lectura individual (200); **TC-NOTIF-002** lectura masiva (204 + contador 0); **TC-NOTIF-003** postulación crea aviso al empleador | AL-FE-008 / AL-TEST-005 |
 | Notificaciones: listado y contador del titular | RF-11/RF-12* | **TC-NOTIF-004** listado 200; **TC-NOTIF-005** contador numérico; **TC-NOTIF-006** decremento exacto tras leer una; **TC-NOTIF-007** cero tras lectura masiva | AL-FE-008 |
 | Aislamiento de notificaciones | RF-10/RF-11 | **TC-SEC-004** listado ajeno → 403; **TC-SEC-005** lectura de notificación ajena → 403 | AL-TEST-001 |
-| Accesibilidad WCAG 2.2 AA | Transversal | **TC-ACC-001** axe-core sobre inicio, login y dashboard de trabajador; reporte `Testing/e2e/target/accesibilidad/axe-report.md` | AL-FE-009/010 |
+| Accesibilidad WCAG 2.2 AA | Transversal | **TC-ACC-001** axe-core sobre inicio, login y dashboard de trabajador; auditoría en `Testing/Accesibilidad/` | AL-FE-009/010 |
 
 ### Estado de implementación por suite (29/10/2026)
 
@@ -134,7 +134,7 @@ implementados, omitidos por defecto conocido y pendientes de ejecución real.
 | TC-NOTIF-003 | — | — | — | Postulación → aviso al empleador → lectura masiva; compilado, pendiente de runtime | Requiere aviso pendiente |
 | TC-NOTIF-004/005/006/007 | Conteo y propiedad verificados en servicio | — | — | — | Listado, conteo, decremento y cero con respuestas exactas |
 | TC-SEC-004/005 | Listado y lectura de tercero rechazados | — | — | — | GET de usuario ajeno y PATCH de notificación ajena exigen 403 |
-| TC-ACC-001 | — | — | — | axe-core sobre 3 pantallas; compilado y pendiente de runtime | — |
+| TC-ACC-001 | — | — | — | Integración Selenium retirada (#124); la auditoría axe vive en `Testing/Accesibilidad/` | — |
 
 AL-FE-008 sigue abierto: los tests de lista verifican el estado local tras leer,
 pero no verifican que el contador de la barra web se invalide en todas las rutas;
@@ -143,10 +143,10 @@ casos. Los casos API/BD ya tienen resultados manuales de Postman en la planilla;
 AL-TEST-005 sigue abierto hasta ejecutar TC-NOTIF-003 contra QA y adjuntar su
 evidencia E2E.
 
-`TC-ACC-001` está integrado a Selenium con axe 4.13.0 y filtra tags WCAG 2.2 AA.
-Genera un Markdown con violations, impacto, URL, target y HTML. La última
-validación fue compilación solamente: frontend y API QA no estaban levantados,
-por lo que no se declara resultado ni se genera un informe axe vacío.
+`TC-ACC-001` estaba integrado a la suite Selenium (axe 4.13.0, tags WCAG 2.2 AA),
+retirada del repositorio en el issue #124. La auditoría WCAG 2.2 AA vigente vive en
+`Testing/Accesibilidad/` (axe-core sobre Playwright, Lighthouse y revisión manual);
+la E2E oficial es `Testing/e2e-playwright/`.
 
 \* Nota: el doc de RF define RF-11 como redes sociales y RF-12 como notificaciones;
 la devolución los cita como Notificaciones/Dashboard. Se mantiene el mapeo HU→TC

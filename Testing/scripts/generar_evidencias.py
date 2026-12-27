@@ -86,7 +86,7 @@ def llamar(metodo, ruta, cuerpo=None, rol=None, token_directo=None):
     return encabezado + "\n\n" + cuerpo_texto, estado, texto
 
 
-CATALOGO_API = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "casos_api.json")
+CATALOGO_API = os.path.join(os.path.dirname(os.path.abspath(__file__)), "casos_api.json")
 
 
 def catalogo_api():
@@ -655,7 +655,7 @@ def carpeta_caso(id_caso):
 
 
 RUTA_RESULTADOS_API = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "target", "resultados_api.json")
+    os.path.dirname(os.path.abspath(__file__)), "target", "resultados_api.json")
 
 
 def guardar_resultados_api(resultados):
