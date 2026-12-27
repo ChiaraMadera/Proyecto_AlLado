@@ -65,14 +65,24 @@ export default function PublicarPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-[#2e2e33] bg-[#141416] p-6">
-          {error && <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-sm text-red-400">{error}</div>}
+          {error && (
+            <div role="alert" className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-sm text-red-400">
+              {error}
+            </div>
+          )}
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="font-bold text-white">📝 ¿Qué necesitás?</label>
-              <span className="text-xs text-zinc-400">{descripcion.length}/500</span>
+              <label htmlFor="publicar-descripcion" className="font-bold text-white">
+                <span aria-hidden="true">📝 </span>¿Qué necesitás?
+              </label>
+              <span id="publicar-descripcion-contador" className="text-xs text-zinc-400">
+                {descripcion.length}/500
+              </span>
             </div>
             <textarea
+              id="publicar-descripcion"
+              aria-describedby="publicar-descripcion-contador"
               required
               maxLength={500}
               rows={4}
@@ -84,7 +94,9 @@ export default function PublicarPage() {
           </div>
 
           <div>
-            <label htmlFor="publicar-especialidad" className="mb-2 block font-bold text-white">🔧 Especialidad</label>
+            <label htmlFor="publicar-especialidad" className="mb-2 block font-bold text-white">
+              <span aria-hidden="true">🔧 </span>Especialidad
+            </label>
             {etiquetas.isError ? (
               <div
                 role="alert"
@@ -145,19 +157,22 @@ export default function PublicarPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block font-bold text-white">📍 Ubicación</label>
+              <label htmlFor="publicar-ubicacion" className="mb-2 block font-bold text-white">
+                <span aria-hidden="true">📍 </span>Ubicación
+              </label>
               <input
+                id="publicar-ubicacion"
                 value={ubicacion}
                 onChange={(e) => setUbicacion(e.target.value)}
                 placeholder="Ingresá tu ubicación o barrio"
                 className="w-full rounded-full border border-[#3a3a3f] bg-[#26262a] px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#ffc107]"
               />
-              <button type="button" className="mt-2 text-sm font-semibold text-[#ffc107]">
+              <button type="button" className="mt-2 inline-flex min-h-6 items-center text-sm font-semibold text-[#ffc107]">
                 ➤ Usar mi ubicación actual
               </button>
             </div>
             <div>
-              <label htmlFor="publicar-modalidad" className="mb-2 block font-bold text-white">Modalidad / Presupuesto</label>
+              <label htmlFor="publicar-modalidad" className="mb-2 block font-bold text-white">Modalidad</label>
               <select
                 id="publicar-modalidad"
                 value={modalidad}
@@ -168,18 +183,25 @@ export default function PublicarPage() {
                 <option>REMOTO</option>
                 <option>HIBRIDO</option>
               </select>
+              <label htmlFor="publicar-presupuesto" className="mt-3 mb-2 block font-bold text-white">
+                Presupuesto (opcional)
+              </label>
               <input
+                id="publicar-presupuesto"
                 value={rango}
                 onChange={(e) => setRango(e.target.value)}
                 placeholder="Ej: $15.000 - $20.000"
-                className="mt-2 w-full rounded-full border border-[#3a3a3f] bg-[#26262a] px-4 py-3 text-sm text-white placeholder:text-zinc-500"
+                className="w-full rounded-full border border-[#3a3a3f] bg-[#26262a] px-4 py-3 text-sm text-white placeholder:text-zinc-500"
               />
             </div>
           </div>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="font-bold text-white">📎 Fotos (opcional)</label>
+              {/* Sin control asociado: es un título de sección, no un <label>. */}
+              <p className="font-bold text-white">
+                <span aria-hidden="true">📎 </span>Fotos (opcional)
+              </p>
               <span className="text-xs text-zinc-400">0/5</span>
             </div>
             <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-[#3a3a3f] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -210,7 +232,7 @@ export default function PublicarPage() {
         </form>
 
         <aside className="h-fit space-y-4 rounded-2xl border border-[#2e2e33] bg-[#1a1a1c] p-6 lg:sticky lg:top-20">
-          <h3 className="font-bold text-white">Resumen</h3>
+          <h2 className="font-bold text-white">Resumen</h2>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-zinc-400">Especialidad</dt><dd className="font-semibold text-[#ffc107]">{especialidad || 'Sin definir'}</dd></div>
             <div className="flex justify-between"><dt className="text-zinc-400">Ubicación</dt><dd className="text-white">{ubicacion || 'Sin definir'}</dd></div>
