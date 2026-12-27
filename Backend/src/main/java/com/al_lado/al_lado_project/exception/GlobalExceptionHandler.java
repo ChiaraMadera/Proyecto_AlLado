@@ -4,16 +4,20 @@ import com.al_lado.al_lado_project.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -28,13 +32,18 @@ import java.util.Map;
  *   <li><b>400</b> — {@link BusinessRuleException} (regla de negocio violada),
  *       {@link MethodArgumentNotValidException} (Bean Validation, con detalle campo
  *       a campo), {@link MissingServletRequestParameterException} (parámetro
- *       ausente) e {@link IllegalArgumentException} (rechazos de los servicios, como
+ *       ausente), {@link HttpMessageNotReadableException} (cuerpo JSON mal formado o
+ *       ilegible, sin filtrar el detalle del parser) e
+ *       {@link IllegalArgumentException} (rechazos de los servicios, como
  *       un token inválido o una contraseña actual incorrecta).</li>
  *   <li><b>401</b> — {@link BadCredentialsException} y cualquier
  *       {@link org.springframework.security.core.AuthenticationException}
  *       (cuenta deshabilitada u otras).</li>
  *   <li><b>403</b> — {@link AccessDeniedException} (rol o titularidad).</li>
- *   <li><b>404</b> — {@link ResourceNotFoundException}.</li>
+ *   <li><b>404</b> — {@link ResourceNotFoundException} y
+ *       {@link NoResourceFoundException} (ruta inexistente).</li>
+ *   <li><b>405</b> — {@link HttpRequestMethodNotSupportedException} (método HTTP no
+ *       soportado por la ruta), con el header {@code Allow} que informa Spring.</li>
  *   <li><b>409</b> — {@link DuplicateResourceException} y
  *       {@link DataIntegrityViolationException} no anticipada, con un mensaje
  *       <b>genérico</b> que no filtra el SQL.</li>
@@ -65,6 +74,34 @@ public class GlobalExceptionHandler {
                 .timestamp(LocalDateTime.now())
                 .build();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    // 1b. Ruta inexistente (HTTP 404 en vez de 500)
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(NoResourceFoundException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.NOT_FOUND.value())
+                .error("Not Found")
+                .message("No existe el recurso solicitado.")
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    // 1c. Método HTTP no soportado por la ruta (HTTP 405 en vez de 500), con el
+    // header Allow que calcula Spring a partir de los métodos mapeados.
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.METHOD_NOT_ALLOWED.value())
+                .error("Method Not Allowed")
+                .message("El método " + ex.getMethod() + " no está permitido para este recurso.")
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        HttpHeaders headers = ex.getHeaders();
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).headers(headers).body(error);
     }
 
     // 2. Manejo de conflicto por duplicidad (HTTP 409)
@@ -136,6 +173,25 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST.value())
                 .error("Bad Request")
                 .message("Falta el parámetro requerido: " + ex.getParameterName() + ".")
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    // 4b'. Cuerpo de la petición ilegible o JSON mal formado (HTTP 400 en vez de 500).
+    // No se expone el mensaje del parser para no filtrar detalles internos, ni se
+    // registra: el texto de Jackson puede incluir fragmentos del cuerpo de la petición.
+    // Solo se registra contexto seguro (método, ruta y clase de la causa).
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        Throwable causa = ex.getMostSpecificCause();
+        log.warn("Cuerpo ilegible en {} {} ({})", request.getMethod(), request.getRequestURI(),
+                causa.getClass().getSimpleName());
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error("Bad Request")
+                .message("El cuerpo de la petición es inválido o está mal formado.")
                 .path(request.getRequestURI())
                 .timestamp(LocalDateTime.now())
                 .build();
