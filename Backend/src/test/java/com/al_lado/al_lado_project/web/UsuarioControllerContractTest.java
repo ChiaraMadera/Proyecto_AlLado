@@ -132,6 +132,20 @@ class UsuarioControllerContractTest {
         verify(usuarioService, never()).guardar(any());
     }
 
+    /** #108 follow-up: 'administrador' no es un subtipo aceptado por /usuarios. */
+    @Test
+    @WithMockUser(roles = "TRABAJADOR")
+    void noAdminQueEnviaTypeAdministradorEsRechazadoSinLlegarAlServicio() throws Exception {
+        mockMvc.perform(put("/usuarios/3").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"administrador\",\"nivelAcceso\":\"TOTAL\",\"nombre\":\"Ana\","
+                                + "\"email\":\"ana@example.com\",\"telefono\":\"+5491100000000\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.tipoIndicado")
+                        .value("Indique el tipo de usuario en 'type': trabajador o empleador."));
+
+        verify(usuarioService, never()).guardar(any());
+    }
+
     @Test
     @WithMockUser(roles = "ADMIN")
     void bodyInvalidoConTypeDevuelve400DeValidacion() throws Exception {

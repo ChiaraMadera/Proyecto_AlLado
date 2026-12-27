@@ -13,9 +13,13 @@ import lombok.Data;
  *
  * <p>Issue #108: cuando el tipo declarado es {@code UsuarioDTO} (endpoints
  * {@code /usuarios}), Jackson resuelve el subtipo con el discriminador {@code type},
- * el mismo que usa la entidad {@code Usuario}: {@code trabajador}, {@code empleador}
- * o {@code administrador}. El body de entrada lo exige: si falta o es desconocido se
- * deserializa como {@link UsuarioSinTipoDTO}, que la validación rechaza con 400.
+ * con los mismos nombres que usa la entidad {@code Usuario}. Solo se aceptan
+ * {@code trabajador} y {@code empleador}: los administradores se gestionan en
+ * {@code /administradores}, así que {@code administrador} no se registra aquí y
+ * nadie puede fijar un nivel de acceso por {@code /usuarios}. El body de entrada
+ * exige {@code type}: si falta o no es uno de esos dos se deserializa como
+ * {@link UsuarioSinTipoDTO}, que la validación rechaza con 400. El servicio, además,
+ * exige que coincida con el tipo del usuario guardado (el rol no cambia por aquí).
  * En la salida solo aparece cuando la respuesta es una colección de
  * {@code UsuarioDTO} ({@code GET /usuarios}); los objetos sueltos se escriben con
  * su clase concreta, que no lleva discriminador.</p>
@@ -29,8 +33,7 @@ import lombok.Data;
         defaultImpl = UsuarioSinTipoDTO.class)
 @JsonSubTypes({
         @JsonSubTypes.Type(value = EmpleadorDTO.class, name = "empleador"),
-        @JsonSubTypes.Type(value = TrabajadorDTO.class, name = "trabajador"),
-        @JsonSubTypes.Type(value = AdministradorDTO.class, name = "administrador")
+        @JsonSubTypes.Type(value = TrabajadorDTO.class, name = "trabajador")
 })
 public abstract class UsuarioDTO {
 

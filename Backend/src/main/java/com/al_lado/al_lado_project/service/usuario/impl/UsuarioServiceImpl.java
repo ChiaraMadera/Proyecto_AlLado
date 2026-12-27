@@ -6,6 +6,7 @@ import com.al_lado.al_lado_project.dto.usuario.UsuarioDTO;
 import com.al_lado.al_lado_project.entity.usuario.Trabajador;
 import com.al_lado.al_lado_project.entity.usuario.Empleador;
 import com.al_lado.al_lado_project.entity.usuario.Usuario;
+import com.al_lado.al_lado_project.exception.BusinessRuleException;
 import com.al_lado.al_lado_project.exception.ResourceNotFoundException;
 import com.al_lado.al_lado_project.mappers.usuario.TrabajadorMapper;
 import com.al_lado.al_lado_project.mappers.usuario.EmpleadorMapper;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
@@ -86,13 +88,35 @@ public class UsuarioServiceImpl implements UsuarioService {
         // sobrescribir un registro ajeno), se comprueba la titularidad, se valida el
         // email duplicado y la contraseña se guarda cifrada: un save() directo sobre
         // el mapper guardaba la contraseña en claro y aceptaba cualquier ID.
+        // #108: la titularidad se comprueba antes de mirar el tipo (no se revela el
+        // tipo de un usuario ajeno) y el `type` del body debe coincidir con el usuario
+        // guardado: este endpoint nunca cambia el rol ni el nivel de acceso.
+        if (dto.getId() != null) {
+            SecurityUtils.requireSelfOrAdmin(dto.getId());
+        }
         if (dto instanceof TrabajadorDTO trabajadorDTO) {
+            exigirTipoGuardado(dto.getId(), "trabajador", trabajadorRepository::existsById);
             return trabajadorService.guardar(trabajadorDTO);
         }
         if (dto instanceof EmpleadorDTO empleadorDTO) {
+            exigirTipoGuardado(dto.getId(), "empleador", empleadorRepository::existsById);
             return empleadorService.guardar(empleadorDTO);
         }
-        throw new IllegalArgumentException("Tipo de usuario no soportado");
+        throw new BusinessRuleException("Solo se editan trabajadores y empleadores por esta via.");
+    }
+
+    /**
+     * En una edición, el usuario debe existir con el mismo tipo que declara el body:
+     * 404 si no existe y 400 si existe con otro tipo. Las altas (sin id) no aplican.
+     */
+    private void exigirTipoGuardado(Long id, String tipo, Predicate<Long> existeConEseTipo) {
+        if (id == null || existeConEseTipo.test(id)) {
+            return;
+        }
+        if (usuarioRepository.existsById(id)) {
+            throw new BusinessRuleException("El tipo '" + tipo + "' no coincide con el del usuario " + id + ".");
+        }
+        throw new ResourceNotFoundException("Usuario no encontrado con ID: " + id);
     }
 
     @Override

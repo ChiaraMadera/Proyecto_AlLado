@@ -49,13 +49,22 @@ describe('usuariosService.actualizar', () => {
     );
   });
 
-  it('respeta el type que ya trae la respuesta o el dto', async () => {
+  it('usa el type del perfil guardado: el dto no puede cambiar el rol', async () => {
     getApi.get.mockResolvedValue({ data: { ...base, type: 'empleador' } });
 
     await usuariosService.actualizar(3, {});
     expect(getApi.put).toHaveBeenLastCalledWith('/usuarios/3', expect.objectContaining({ type: 'empleador' }));
 
     await usuariosService.actualizar(3, { type: 'trabajador' });
-    expect(getApi.put).toHaveBeenLastCalledWith('/usuarios/3', expect.objectContaining({ type: 'trabajador' }));
+    expect(getApi.put).toHaveBeenLastCalledWith('/usuarios/3', expect.objectContaining({ type: 'empleador' }));
+  });
+
+  it('rechaza editar un administrador por /usuarios sin enviar el PUT', async () => {
+    getApi.get.mockResolvedValue({ data: { ...base, nivelAcceso: 'TOTAL' } });
+
+    await expect(usuariosService.actualizar(3, { nombre: 'Root' })).rejects.toThrow(
+      'Los administradores se editan desde /administradores, no desde /usuarios.',
+    );
+    expect(getApi.put).not.toHaveBeenCalled();
   });
 });
