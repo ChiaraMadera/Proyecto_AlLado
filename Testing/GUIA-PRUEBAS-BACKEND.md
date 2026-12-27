@@ -282,7 +282,9 @@ python3 Testing/scripts/actualizar_planilla.py
 `actualizar_planilla.py` escribe `Resultado Real`, `Estado` y `Evidencia` en las
 filas que comparten identificador y **anexa** los casos de la corrida que todavía
 no estaban (regresión del backend y frontends), con su trazabilidad y su evidencia.
-La suite E2E (`Testing/e2e-playwright`) publica su propio informe en `results/`.
+La suite E2E (`Testing/e2e-playwright`) publica su propio informe en `results/`; las
+filas históricas de la suite Selenium retirada (#124) quedan en la planilla, pero el
+informe consolidado las excluye.
 Es idempotente: correrlo dos veces no duplica filas ni mueve resultados.
 
 Para ver qué haría sin escribir: `--simular`. Para no anexar casos nuevos:

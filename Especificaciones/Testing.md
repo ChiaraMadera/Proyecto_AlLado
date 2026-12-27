@@ -22,7 +22,7 @@
 | Frontend web (Vitest/RTL) | 30 archivos `.test.ts/tsx` | 16/11/2026 | Suite activa; cifra anterior (45) era sobreestimada |
 | Frontend móvil (Jest/RNTL) | 0 archivos de test | 16/11/2026 | `package.json` define Jest pero no hay tests implementados; la cifra anterior (27) era aspiracional |
 | E2E web (Playwright, oficial Sprint 4) | 7 casos | 10/11/2026 | 7/7 en verde (`Testing/e2e-playwright/`) |
-| E2E web (Selenium + axe, retirada) | — | 22/10/2026 | Suite eliminada del repositorio (issue #124); la E2E oficial es `Testing/e2e-playwright/`. Su última corrida (30 resultados: 28 PASS, 2 SKIP) queda como evidencia histórica en `plan_de_pruebas/evidencias/` |
+| E2E web (Selenium + axe, retirada) | — | 22/10/2026 | Suite eliminada del repositorio (issue #124); la E2E oficial es `Testing/e2e-playwright/`. Su última corrida (30 resultados: 28 PASS, 2 SKIP) queda registrada en el informe versionado `plan_de_pruebas/AlLado - Informe de Resultados de Pruebas.{pdf,xml,xlsx}` y en la planilla (filas con Tipo `… (E2E)`); sus capturas no se versionaron y el código queda en el historial de git (padre del commit 9ca7780) |
 | Postman API | 41 requests / 31 casos API+BD | 29/10/2026 | ejecución manual registrada: 29 PASS, 2 FAIL; colección y environment versionados; sin reporte Newman |
 
 > **Suite E2E oficial (Sprint 4):** `Testing/e2e-playwright/` — Playwright Test + TypeScript + POM, **7/7 casos en verde** (10/11/2026), con reporte HTML, capturas y trazabilidad en `results/`. La carpeta `Frontend/al_lado-app/e2e/` queda como legado sin mantenimiento.

@@ -302,10 +302,13 @@ repositorio) quedó con los mismos casos y su `Estado`, `Resultado Real` y
 `Evidencia`: **280 filas, 276 PASS · 2 FAIL · 2 SKIP, sin duplicados**. Se actualiza
 con `python3 Testing/scripts/actualizar_planilla.py` (idempotente).
 
-> Ese consolidado (PDF/XML/XLSX) cubre **backend + E2E + API/BD**. Las suites
-> unitarias de los frontends (43 web + 25 móvil) se reportan por separado, con sus
-> propios comandos (`npm test` en cada front); el generador del informe todavía no
-> las incluye.
+> Ese consolidado del 22/10/2026 cubría **backend + E2E (Selenium) + API/BD**. Desde el
+> issue #124 el generador (`Testing/scripts/generar_informe_pruebas.py`) arma el
+> consolidado con **backend + frontends unitarios (Vitest web y jest-expo móvil, desde
+> su `test-results/junit.xml`) + API/BD** (catálogo y planilla). Ya no incluye E2E: las
+> filas históricas de la suite Selenium que quedaron en la planilla (Tipo `… (E2E)`)
+> se excluyen, y la E2E vigente (`Testing/e2e-playwright`) publica su propio informe
+> en `results/`.
 
 Se regeneran con:
 

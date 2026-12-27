@@ -75,7 +75,7 @@ def id_base(id_caso):
 
     El passage de unicidad agrega ese sufijo cuando un mismo TC cubre varias
     verificaciones (por ejemplo TC-SEC-001a, TC-SEC-001b). Para comparar la
-    planilla con los bloques de E2E y de backend hay que comparar la base.
+    planilla con los bloques de backend, frontends y API hay que comparar la base.
     """
     texto = str(id_caso or "").strip()
     if len(texto) > 2 and texto[-1].islower() and texto[-2].isdigit():
@@ -116,6 +116,28 @@ def clave_caso(caso):
     corrige de 'E2E-RegisterTesta' a 'TC-LIM-003a').
     """
     return descripcion_normalizada(caso.get("descripcion", ""))
+
+
+# Filas que la suite Selenium (Testing/e2e, retirada en el issue #124) dejo en la
+# planilla via actualizar_planilla.py. El bloque E2E del generador, que ya no
+# existe, era el unico que escribia estas dos marcas:
+#   * Tipo con el sufijo " (E2E)"  ("tipo": f"{tipo} (E2E)")
+#   * Evidencia "evidencias/<ClaseTest>.<metodo>/captura.png" o
+#     "Sin captura: caso deshabilitado"
+# Los demas bloques no las producen: backend usa "evidencias/BACK-BE-...", API/BD
+# "evidencias/API-..."/"evidencias/DB-..." y los frontends "FEW-"/"FEM-".
+SUFIJO_TIPO_SELENIUM = "(E2E)"
+EVIDENCIA_SELENIUM = re.compile(r"^evidencias/\w+\.\w+/captura\.png$")
+EVIDENCIA_SELENIUM_DESHABILITADO = "Sin captura: caso deshabilitado"
+
+
+def es_fila_selenium_retirada(caso):
+    """True si la fila de la planilla es un resultado historico de la suite Selenium."""
+    tipo = str(caso.get("tipo") or "").strip()
+    evidencia = str(caso.get("evidencia") or "").strip()
+    return (tipo.endswith(SUFIJO_TIPO_SELENIUM)
+            or bool(EVIDENCIA_SELENIUM.match(evidencia))
+            or evidencia == EVIDENCIA_SELENIUM_DESHABILITADO)
 
 
 def texto_planilla(valor):
@@ -920,8 +942,11 @@ def main():
     casos_back = construir_casos_backend(resultados_back, entorno)
 
     # La planilla oficial ya contiene (tras `actualizar_planilla.py`) los casos de
-    # regresion del backend. Al informe solo se le agregan los que aporta
-    # ella y que no cubren ya los otros bloques, para no duplicar filas.
+    # regresion del backend y de los frontends. Al informe solo se le agregan los
+    # que aporta ella y que no cubren ya los bloques de backend, frontends y
+    # catalogo de API, para no duplicar filas. Las filas historicas de la suite
+    # Selenium (retirada en #124) se excluyen: no son de esta corrida y sus
+    # capturas ya no se generan (ver es_fila_selenium_retirada).
     # La comparacion ignora el sufijo de variante (a, b, c...) que agrega el
     # passage de unicidad mas abajo.
     casos += construir_casos_frontend(
@@ -942,9 +967,12 @@ def main():
                         for v in variantes_de_id(caso["id"])}
     ya_cubiertos_clave |= {clave_caso(caso) for caso in casos_catalogo}
     ya_cubiertos_id |= {v for caso in casos_catalogo for v in variantes_de_id(caso["id"])}
+    filas_planilla = leer_planilla()
+    retiradas = [caso for caso in filas_planilla if es_fila_selenium_retirada(caso)]
     casos += construir_casos_planilla(
-        [caso for caso in leer_planilla()
-         if clave_caso(caso) not in ya_cubiertos_clave
+        [caso for caso in filas_planilla
+         if not es_fila_selenium_retirada(caso)
+         and clave_caso(caso) not in ya_cubiertos_clave
          and not (variantes_de_id(caso["id"]) & ya_cubiertos_id)]
     )
     casos += casos_catalogo
@@ -973,6 +1001,9 @@ def main():
     construir_xml(casos, entorno, base + ".xml")
     construir_xlsx(casos, entorno, base + ".xlsx")
 
+    if retiradas:
+        print(f"Excluidas {len(retiradas)} filas historicas de la suite Selenium "
+              "retirada (#124) de la planilla.")
     total_p = sum(1 for c in casos if c["estado"] == "PASS")
     print(f"PDF  generado: {args.salida}")
     print(f"XML  generado: {base}.xml")
