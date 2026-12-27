@@ -180,10 +180,14 @@ public class GlobalExceptionHandler {
     }
 
     // 4b'. Cuerpo de la petición ilegible o JSON mal formado (HTTP 400 en vez de 500).
-    // No se expone el mensaje del parser para no filtrar detalles internos.
+    // No se expone el mensaje del parser para no filtrar detalles internos, ni se
+    // registra: el texto de Jackson puede incluir fragmentos del cuerpo de la petición.
+    // Solo se registra contexto seguro (método, ruta y clase de la causa).
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        log.warn("Cuerpo ilegible en {}: {}", request.getRequestURI(), ex.getMessage());
+        Throwable causa = ex.getMostSpecificCause();
+        log.warn("Cuerpo ilegible en {} {} ({})", request.getMethod(), request.getRequestURI(),
+                causa.getClass().getSimpleName());
         ErrorResponse error = ErrorResponse.builder()
                 .status(HttpStatus.BAD_REQUEST.value())
                 .error("Bad Request")
