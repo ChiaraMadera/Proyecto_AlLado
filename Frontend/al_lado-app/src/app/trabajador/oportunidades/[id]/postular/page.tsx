@@ -5,6 +5,8 @@ import { useTrabajadorQuery } from '@/features/usuario/hooks/useTrabajadorQuery'
 import { EstadoTrabajador } from '@/features/usuario/components/TrabajadorPage';
 import { oportunidadesService } from '@/features/oportunidades/services/oportunidadService';
 import { PostulacionModal } from '@/features/postulaciones/components/PostulacionModal';
+import { AvisoYaPostulado } from '@/features/postulaciones/components/AvisoYaPostulado';
+import { usePostulacionEnOportunidad } from '@/features/postulaciones/hooks/usePostulacionEnOportunidad';
 
 export default function PostularPage() {
   const { id: parametro } = useParams<{ id: string }>();
@@ -14,8 +16,12 @@ export default function PostularPage() {
     if (!Number.isInteger(id) || id <= 0) throw new Error('Oportunidad inválida.');
     return oportunidadesService.obtenerPorId(id);
   });
+  const existente = usePostulacionEnOportunidad(id);
   if (!consulta.data) return <EstadoTrabajador consulta={consulta} />;
   if (!consulta.data.activa) return <p>Esta oportunidad está cerrada.</p>;
+  // #109: no se ofrece una segunda postulación (el backend la rechazaría).
+  if (existente.loading) return <p role="status">Verificando tus postulaciones…</p>;
+  if (existente.postulacion) return <AvisoYaPostulado postulacion={existente.postulacion} />;
   return (
     <PostulacionModal
       key={id}
