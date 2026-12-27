@@ -60,11 +60,16 @@ describe('OportunidadFormModal', () => {
   it('muestra error si falta el título', async () => {
     renderForm();
 
+    // Con campos vacíos lo frena la validación nativa (`required`); la del
+    // componente cubre el título con solo espacios.
+    fireEvent.change(screen.getByLabelText(/título/i), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Reparar pared del baño' } });
+    fireEvent.change(screen.getByLabelText(/ubicación/i), { target: { value: 'Barrio Centro' } });
+    fireEvent.change(screen.getByLabelText(/modalidad/i), { target: { value: 'PRESENCIAL' } });
+    fireEvent.change(screen.getByLabelText(/presupuesto/i), { target: { value: '$15000' } });
     fireEvent.click(screen.getByRole('button', { name: /publicar/i }));
 
-    await waitFor(() =>
-      expect(screen.getByText(/el título es obligatorio/i)).toBeInTheDocument(),
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/el título es obligatorio/i);
     expect(mockCrear).not.toHaveBeenCalled();
   });
 

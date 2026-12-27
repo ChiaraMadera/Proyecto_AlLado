@@ -55,7 +55,7 @@ describe('RegisterForm', () => {
     fireEvent.change(screen.getByLabelText(/correo/i), { target: { value: 'ana@mail.com' } });
     fireEvent.change(screen.getByLabelText(/teléfono/i), { target: { value: '+5491100000000' } });
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave123!' } });
-    fireEvent.click(screen.getByRole('button', { name: /registrarme/i }));
+    fireEvent.click(screen.getByRole('button', { name: /crear mi cuenta/i }));
 
     await waitFor(() => expect(mockRegister).toHaveBeenCalledWith({
       // El mock reemplaza a authService.register, que es quien combina
@@ -72,12 +72,22 @@ describe('RegisterForm', () => {
   it('rechaza contraseña menor a 8 caracteres', async () => {
     renderRegister();
 
+    // El resto de los campos va completo: si no, la validación nativa
+    // (`required`) frena el envío antes de llegar a la del formulario.
+    fireEvent.change(screen.getByLabelText(/nombre/i), { target: { value: 'Ana' } });
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Gomez' } });
+    fireEvent.change(screen.getByLabelText(/correo/i), { target: { value: 'ana@mail.com' } });
+    fireEvent.change(screen.getByLabelText(/teléfono/i), { target: { value: '+5491100000000' } });
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'corta' } });
-    fireEvent.click(screen.getByRole('button', { name: /registrarme/i }));
+    fireEvent.click(screen.getByRole('button', { name: /crear mi cuenta/i }));
 
-    await waitFor(() =>
-      expect(screen.getByText(/al menos 8 caracteres/i)).toBeInTheDocument(),
-    );
+    // El error se anuncia (role="alert") y queda asociado al campo.
+    const contrasena = screen.getByLabelText('Contraseña');
+    await waitFor(() => expect(contrasena).toHaveAttribute('aria-invalid', 'true'));
+    expect(contrasena).toHaveAccessibleDescription(/al menos 8 caracteres/i);
+    expect(
+      screen.getAllByRole('alert').some((alerta) => /al menos 8 caracteres/i.test(alerta.textContent ?? '')),
+    ).toBe(true);
     expect(mockRegister).not.toHaveBeenCalled();
   });
 
@@ -97,7 +107,7 @@ describe('RegisterForm', () => {
     fireEvent.change(screen.getByLabelText(/teléfono/i), { target: { value: '+5491100000000' } });
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave123!' } });
     fireEvent.click(screen.getByRole('button', { name: /quiero contratar/i }));
-    fireEvent.click(screen.getByRole('button', { name: /registrarme/i }));
+    fireEvent.click(screen.getByRole('button', { name: /crear mi cuenta/i }));
 
     await waitFor(() => expect(mockRegister).toHaveBeenCalledWith(
       expect.objectContaining({ rol: 'EMPLEADOR' }),

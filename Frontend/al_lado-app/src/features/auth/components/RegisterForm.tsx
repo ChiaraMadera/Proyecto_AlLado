@@ -160,24 +160,13 @@ export function RegisterForm({
           </Field>
         </div>
       </div>
+      {/* El input es el hijo directo de Field para que la etiqueta lo nombre;
+          el botón de mostrar contraseña va como adorno superpuesto. */}
       <Field
         label="Contraseña"
         error={errors.contrasena?.message}
         hint="Usá al menos 8 caracteres."
-      >
-        <div className="relative">
-          <Input
-            {...registerField('contrasena')}
-            id="register-password"
-            autoComplete="new-password"
-            type={visible ? 'text' : 'password'}
-            aria-describedby="register-password-help"
-            required
-            minLength={8}
-            disabled={pending}
-            className={`${fieldClass} pr-12`}
-            placeholder="Contraseña"
-          />
+        adornment={
           <button
             type="button"
             onClick={() => setVisible(!visible)}
@@ -187,13 +176,19 @@ export function RegisterForm({
           >
             {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
-          <span
-            id="register-password-help"
-            className="block text-xs font-normal text-zinc-400 mt-1"
-          >
-            Usá al menos 8 caracteres.
-          </span>
-        </div>
+        }
+      >
+        <Input
+          {...registerField('contrasena')}
+          id="register-password"
+          autoComplete="new-password"
+          type={visible ? 'text' : 'password'}
+          required
+          minLength={8}
+          disabled={pending}
+          className={`${fieldClass} pr-12`}
+          placeholder="Contraseña"
+        />
       </Field>
       <button
         type="submit"
