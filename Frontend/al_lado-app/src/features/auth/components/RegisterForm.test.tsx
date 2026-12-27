@@ -91,6 +91,23 @@ describe('RegisterForm', () => {
     expect(mockRegister).not.toHaveBeenCalled();
   });
 
+  it('el botón de mostrar contraseña alterna el tipo del campo etiquetado', () => {
+    renderRegister();
+
+    const contrasena = screen.getByLabelText('Contraseña');
+    expect(contrasena).toHaveAttribute('type', 'password');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Ocultar contraseña' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password');
+  });
+
   it('permite seleccionar rol de empleador', async () => {
     mockRegister.mockResolvedValue({
       token: 'jwt',

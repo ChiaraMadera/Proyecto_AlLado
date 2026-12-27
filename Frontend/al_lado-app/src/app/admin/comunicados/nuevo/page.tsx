@@ -9,7 +9,7 @@ import { comunicadosService } from '@/features/comunidad/services/moderacionServ
 import { Feedback } from '@/features/admin/components/Feedback';
 import { PageHeader, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 
 export default function NuevoComunicadoPage() {
@@ -94,14 +94,7 @@ export default function NuevoComunicadoPage() {
             </Button>
             {/* Enlace con estilo de botón: un <button> dentro del enlace tapaba su
                 área propia (target-size, #118) y anidaba dos controles. */}
-            <Link
-              href="/admin/comunicados"
-              className={
-                'inline-flex h-10 items-center justify-center rounded-full border border-[#3a3a3f] ' +
-                'px-4 text-sm font-semibold text-white transition-colors hover:bg-[#26262a] ' +
-                'focus:outline-none focus:ring-2 focus:ring-[#ffc107]'
-              }
-            >
+            <Link href="/admin/comunicados" className={buttonVariants({ variant: 'outline' })}>
               Volver sin crear
             </Link>
           </div>

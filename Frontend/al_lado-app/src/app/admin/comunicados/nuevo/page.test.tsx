@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import NuevoComunicadoPage from './page';
+import { Button } from '@/components/ui/button';
 
 /**
  * #118 (target-size): el enlace a /admin/comunicados envolvía un <button>, así
@@ -30,6 +31,14 @@ describe('NuevoComunicadoPage', () => {
 
     expect(enlace).toHaveAttribute('href', '/admin/comunicados');
     expect(within(enlace).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('"Volver sin crear" se ve igual que un botón outline (misma fuente de estilos)', () => {
+    renderPage();
+    const enlace = screen.getByRole('link', { name: 'Volver sin crear' });
+    const { getByRole } = render(<Button variant="outline">Referencia</Button>);
+
+    expect(enlace.className).toBe(getByRole('button', { name: 'Referencia' }).className);
   });
 
   it('mantiene el enlace de regreso y el botón de crear', () => {

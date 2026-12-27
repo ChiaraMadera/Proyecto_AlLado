@@ -225,7 +225,7 @@ export default function PublicarPage() {
             {loading ? 'Publicando...' : '✈ Publicar solicitud'}
           </Button>
           {!user && (
-            <p className="text-center text-xs text-zinc-500">
+            <p className="text-center text-xs text-zinc-400">
               Necesitás iniciar sesión con una cuenta de empleador para publicar esta solicitud.
             </p>
           )}
