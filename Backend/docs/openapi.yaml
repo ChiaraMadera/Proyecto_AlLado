@@ -1,0 +1,5213 @@
+openapi: 3.0.1
+info:
+  title: AlLado API
+  description: |-
+    Plataforma barrial de oportunidades laborales: auth JWT, ofertas, postulaciones, perfiles, comunidad y administración. Roles: ADMIN, EMPLEADOR, TRABAJADOR. Las operaciones mutantes exigen ser titular del recurso o admin.
+
+    **Autenticación:** header `Authorization: Bearer <token>` (obtenido en `POST /auth/login`). Las operaciones sin candado son públicas.
+
+    **Errores:** los errores comunes se describen en `components.responses` con el esquema `ErrorResponse`. Un método HTTP no declarado para una ruta responde `405` (`MethodNotAllowed`) con el header `Allow`; una ruta inexistente responde `404`.
+  version: "1.0"
+servers:
+- url: /
+  description: Mismo origen que sirve la API
+security:
+- bearer-jwt: []
+paths:
+  /administradores:
+    get:
+      tags:
+      - administrador-controller
+      operationId: administradorObtenerTodos
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdministradorDTO'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+      - administrador-controller
+      operationId: administradorGuardar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdministradorDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AdministradorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /administradores/{id}:
+    get:
+      tags:
+      - administrador-controller
+      operationId: administradorObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AdministradorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - administrador-controller
+      operationId: administradorActualizar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdministradorDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AdministradorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - administrador-controller
+      operationId: administradorEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/comunicados:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionComunicados
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: alcance
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: orden
+        in: query
+        required: false
+        schema:
+          type: string
+          default: recientes
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOComunicadoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/dashboard/metrics:
+    get:
+      tags:
+      - admin-rest-controller
+      operationId: adminRestGetDashboardMetrics
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DashboardMetricsDTO'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/donaciones:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionDonaciones
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          default: TODAS
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTODonacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/empresas:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionEmpresas
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          default: TODAS
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOEmpresaAdminDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/foro:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionForo
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOPublicacionForoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/oportunidades:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionOportunidades
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: modalidad
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: etiquetas
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOOportunidadLaboralDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/oportunidades/{id}/postulaciones:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionPostulaciones
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOPostulacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/publicidades:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionPublicidades
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          default: TODAS
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOPublicidadDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/reportes:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionReportes
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          default: PENDIENTE
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOReporteDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/suscripciones:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionSuscripciones
+      parameters:
+      - name: filtro
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          default: TODAS
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOSuscripcionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /api/admin/valoraciones:
+    get:
+      tags:
+      - admin-gestion-controller
+      operationId: adminGestionValoraciones
+      parameters:
+      - name: trabajadorId
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOValoracionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /auth/login:
+    post:
+      tags:
+      - auth-controller
+      operationId: authLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequestDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AuthResponseDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /auth/logout:
+    post:
+      tags:
+      - auth-controller
+      operationId: authLogout
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /auth/me:
+    get:
+      tags:
+      - auth-controller
+      operationId: authMe
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/IdentidadDTO'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /auth/password:
+    post:
+      tags:
+      - auth-controller
+      operationId: authChangePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /auth/password/forgot:
+    post:
+      tags:
+      - auth-controller
+      operationId: authForgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequestDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /auth/password/reset:
+    post:
+      tags:
+      - auth-controller
+      operationId: authResetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequestDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /auth/password/verify:
+    post:
+      tags:
+      - auth-controller
+      operationId: authVerifyCurrentPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /auth/register:
+    post:
+      tags:
+      - auth-controller
+      operationId: authRegister
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequestDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AuthResponseDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /auth/verificacion-email:
+    post:
+      tags:
+      - auth-controller
+      operationId: authSolicitarVerificacionEmail
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /auth/verify-email:
+    get:
+      tags:
+      - auth-controller
+      operationId: authVerifyEmail
+      parameters:
+      - name: token
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /comunicados:
+    get:
+      tags:
+      - comunicado-controller
+      operationId: comunicadoObtenerTodos
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ComunicadoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - comunicado-controller
+      operationId: comunicadoCrear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComunicadoDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ComunicadoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /comunicados/alcance/{alcance}:
+    get:
+      tags:
+      - comunicado-controller
+      operationId: comunicadoObtenerPorAlcance
+      parameters:
+      - name: alcance
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ComunicadoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /comunicados/{id}:
+    get:
+      tags:
+      - comunicado-controller
+      operationId: comunicadoObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ComunicadoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    delete:
+      tags:
+      - comunicado-controller
+      operationId: comunicadoEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /contratos/historial/empleador:
+    get:
+      tags:
+      - contrato-controller
+      operationId: contratoHistorialEmpleador
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContratoDTO'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /contratos/historial/trabajador/{trabajadorId}:
+    get:
+      tags:
+      - contrato-controller
+      operationId: contratoHistorialTrabajador
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContratoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /contratos/{id}:
+    get:
+      tags:
+      - contrato-controller
+      operationId: contratoObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ContratoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /donaciones:
+    get:
+      tags:
+      - donacion-controller
+      operationId: donacionObtenerTodas
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTODonacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+      - donacion-controller
+      operationId: donacionCrear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonacionDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DonacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /donaciones/usuario/{usuarioId}:
+    get:
+      tags:
+      - donacion-controller
+      operationId: donacionObtenerPorUsuario
+      parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTODonacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /donaciones/{id}:
+    get:
+      tags:
+      - donacion-controller
+      operationId: donacionObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DonacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /donaciones/{id}/verificar:
+    post:
+      tags:
+      - donacion-controller
+      operationId: donacionVerificarTransferencia
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: asunto
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: monto
+        in: query
+        required: true
+        schema:
+          type: number
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DonacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /empleadores:
+    get:
+      tags:
+      - empleador-controller
+      operationId: empleadorObtenerTodos
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EmpleadorDTO'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - empleador-controller
+      operationId: empleadorGuardar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmpleadorDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EmpleadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /empleadores/{id}:
+    get:
+      tags:
+      - empleador-controller
+      operationId: empleadorObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EmpleadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    put:
+      tags:
+      - empleador-controller
+      operationId: empleadorActualizar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmpleadorDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EmpleadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - empleador-controller
+      operationId: empleadorEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /etiquetas:
+    get:
+      tags:
+      - etiqueta-controller
+      operationId: etiquetaObtenerTodas
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EtiquetaDTO'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - etiqueta-controller
+      operationId: etiquetaObtenerOCrear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EtiquetaDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EtiquetaDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /etiquetas/{id}:
+    get:
+      tags:
+      - etiqueta-controller
+      operationId: etiquetaObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EtiquetaDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    delete:
+      tags:
+      - etiqueta-controller
+      operationId: etiquetaEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /favoritos/empleador/{empleadorId}:
+    get:
+      tags:
+      - favorito-controller
+      operationId: favoritoObtenerPorEmpleador
+      parameters:
+      - name: empleadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FavoritoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /favoritos/empleador/{empleadorId}/trabajador/{trabajadorId}:
+    post:
+      tags:
+      - favorito-controller
+      operationId: favoritoAgregar
+      parameters:
+      - name: empleadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/FavoritoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - favorito-controller
+      operationId: favoritoQuitar
+      parameters:
+      - name: empleadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /foro:
+    get:
+      tags:
+      - publicacion-foro-controller
+      operationId: publicacionForoObtenerTodas
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicacionForoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - publicacion-foro-controller
+      operationId: publicacionForoCrear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicacionForoDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PublicacionForoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /foro/autor/{autorId}:
+    get:
+      tags:
+      - publicacion-foro-controller
+      operationId: publicacionForoObtenerPorAutor
+      parameters:
+      - name: autorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicacionForoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /foro/sector/{sector}:
+    get:
+      tags:
+      - publicacion-foro-controller
+      operationId: publicacionForoObtenerPorSector
+      parameters:
+      - name: sector
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicacionForoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /foro/{id}:
+    get:
+      tags:
+      - publicacion-foro-controller
+      operationId: publicacionForoObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PublicacionForoDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    delete:
+      tags:
+      - publicacion-foro-controller
+      operationId: publicacionForoEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /horarios/trabajador/{trabajadorId}:
+    get:
+      tags:
+      - horario-disponibilidad-controller
+      operationId: horarioDisponibilidadObtenerPorTrabajador
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HorarioDisponibilidadDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - horario-disponibilidad-controller
+      operationId: horarioDisponibilidadAgregar
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HorarioDisponibilidadDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/HorarioDisponibilidadDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /horarios/{id}:
+    delete:
+      tags:
+      - horario-disponibilidad-controller
+      operationId: horarioDisponibilidadEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /notificaciones/usuario/{usuarioId}:
+    get:
+      tags:
+      - notificacion-controller
+      operationId: notificacionListarPorUsuario
+      parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /notificaciones/usuario/{usuarioId}/leer-todas:
+    patch:
+      tags:
+      - notificacion-controller
+      operationId: notificacionMarcarTodasLeidas
+      parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /notificaciones/usuario/{usuarioId}/no-leidas:
+    get:
+      tags:
+      - notificacion-controller
+      operationId: notificacionContarNoLeidas
+      parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: int64
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /notificaciones/{id}/leer:
+    patch:
+      tags:
+      - notificacion-controller
+      operationId: notificacionMarcarLeida
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/NotificacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /oportunidades:
+    get:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Listar oportunidades públicas
+      description: "Devuelve una página de oportunidades activas aplicando filtro\
+        \ de texto libre, paginación y metadatos (totalPages, totalElements)."
+      operationId: oportunidadLaboralListarOportunidades
+      parameters:
+      - name: filtro
+        in: query
+        description: "Texto libre: busca en título, contenido, ubicación o etiqueta"
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: page
+        in: query
+        description: Número de página (desde cero)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Tamaño de página
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: Página de oportunidades
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Crear una oferta de oportunidad
+      description: Exige rol EMPLEADOR o ADMIN.
+      operationId: oportunidadLaboralCrearOferta
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OportunidadLaboralDTO'
+        required: true
+      responses:
+        "201":
+          description: Oferta creada
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/OportunidadLaboralDTO'
+        "400":
+          description: Datos de entrada inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: Rol insuficiente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /oportunidades/filtrar:
+    post:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Listar oportunidades con filtros avanzados y paginación
+      description: "Filtros: texto libre, modalidad, etiquetas, ubicación, sector,\
+        \ destacadas. Devuelve página con metadatos."
+      operationId: oportunidadLaboralListarConFiltros
+      parameters:
+      - name: page
+        in: query
+        description: Número de página (desde cero)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        description: Tamaño de página
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FiltrosOportunidadesDTO'
+        required: true
+      responses:
+        "200":
+          description: Página de oportunidades filtradas
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTO'
+        "400":
+          description: Filtros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /oportunidades/propuestas-pro:
+    get:
+      tags:
+      - oportunidad-laboral-controller
+      operationId: oportunidadLaboralPropuestasPro
+      parameters:
+      - name: trabajadorId
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OportunidadLaboralDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /oportunidades/publicas/filtrar:
+    post:
+      tags:
+      - oportunidad-laboral-controller
+      operationId: oportunidadLaboralListarPublicas
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FiltrosOportunidadesDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PaginaDTOOportunidadLaboralDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /oportunidades/{id}:
+    get:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Obtener una oportunidad por ID
+      operationId: oportunidadLaboralObtenerOportunidad
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Oportunidad encontrada
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/OportunidadLaboralDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          description: Oportunidad no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    put:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Actualizar una oferta
+      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN.
+      operationId: oportunidadLaboralActualizarOferta
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OportunidadLaboralDTO'
+        required: true
+      responses:
+        "200":
+          description: Oferta actualizada
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/OportunidadLaboralDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Oferta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Eliminar una oferta
+      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN.
+      operationId: oportunidadLaboralEliminarOferta
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: Oferta eliminada
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Oferta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /oportunidades/{id}/cerrar:
+    patch:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Cerrar (desactivar) una oferta
+      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN. Reemplaza el
+        flujo GET + PUT del frontend.
+      operationId: oportunidadLaboralCerrarOferta
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Oferta cerrada
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/OportunidadLaboralDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Oferta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /oportunidades/{id}/contacto:
+    get:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Obtener contacto del empleador de una oportunidad
+      operationId: oportunidadLaboralObtenerContacto
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Contacto del empleador
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ContactoEmpleadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: Sin permisos para ver el contacto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Oportunidad no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /oportunidades/{id}/matching:
+    get:
+      tags:
+      - oportunidad-laboral-controller
+      summary: Candidatos que matchan con la oportunidad (distancia)
+      description: Exige rol EMPLEADOR o ADMIN.
+      operationId: oportunidadLaboralCandidatosMatching
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: radioKm
+        in: query
+        description: Radio de búsqueda en kilómetros
+        required: false
+        schema:
+          type: number
+          format: double
+          default: 10.0
+      responses:
+        "200":
+          description: Lista de candidatos
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CandidatoMatchingDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: Rol insuficiente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /perfiles-empresariales/empleador/{empleadorId}:
+    get:
+      tags:
+      - perfil-empresarial-controller
+      operationId: perfilEmpresarialObtenerPorEmpleador
+      parameters:
+      - name: empleadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PerfilEmpresarialDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    put:
+      tags:
+      - perfil-empresarial-controller
+      operationId: perfilEmpresarialGuardar
+      parameters:
+      - name: empleadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerfilEmpresarialDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PerfilEmpresarialDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /perfiles-empresariales/{id}/verificar:
+    put:
+      tags:
+      - perfil-empresarial-controller
+      operationId: perfilEmpresarialVerificar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: supervisorId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PerfilEmpresarialDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /portafolio-items/trabajador/{trabajadorId}:
+    get:
+      tags:
+      - portafolio-item-controller
+      operationId: portafolioItemObtenerPorTrabajador
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortafolioItemDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - portafolio-item-controller
+      operationId: portafolioItemAgregar
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortafolioItemDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PortafolioItemDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /portafolio-items/{id}:
+    delete:
+      tags:
+      - portafolio-item-controller
+      operationId: portafolioItemEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /postulaciones:
+    get:
+      tags:
+      - postulacion-controller
+      operationId: postulacionListarPostulaciones
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostulacionDTO'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+      - postulacion-controller
+      operationId: postulacionCrearPostulacion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostulacionDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PostulacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /postulaciones/{id}:
+    get:
+      tags:
+      - postulacion-controller
+      operationId: postulacionObtenerPostulacion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PostulacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /postulaciones/{id}/completar:
+    patch:
+      tags:
+      - postulacion-controller
+      operationId: postulacionCompletarPostulacion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PostulacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /postulaciones/{id}/rechazar:
+    patch:
+      tags:
+      - postulacion-controller
+      operationId: postulacionRechazarPostulacion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PostulacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /postulaciones/{id}/retirar:
+    patch:
+      tags:
+      - postulacion-controller
+      operationId: postulacionRetirarPostulacion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PostulacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /postulaciones/{id}/seleccionar:
+    patch:
+      tags:
+      - postulacion-controller
+      operationId: postulacionSeleccionarPostulacion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PostulacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /preferencias/trabajador/{trabajadorId}:
+    get:
+      tags:
+      - preferencia-notificacion-controller
+      operationId: preferenciaNotificacionObtenerPorTrabajador
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PreferenciaNotificacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - preferencia-notificacion-controller
+      operationId: preferenciaNotificacionGuardar
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferenciaNotificacionDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PreferenciaNotificacionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /publicidades:
+    get:
+      tags:
+      - publicidad-controller
+      operationId: publicidadObtenerTodas
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicidadDTO'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - publicidad-controller
+      operationId: publicidadGuardar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicidadDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PublicidadDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /publicidades/anunciante/{anuncianteId}:
+    get:
+      tags:
+      - publicidad-controller
+      operationId: publicidadObtenerPorAnunciante
+      parameters:
+      - name: anuncianteId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicidadDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /publicidades/vigentes:
+    get:
+      tags:
+      - publicidad-controller
+      operationId: publicidadObtenerVigentes
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicidadDTO'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /publicidades/{id}:
+    get:
+      tags:
+      - publicidad-controller
+      operationId: publicidadObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PublicidadDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    put:
+      tags:
+      - publicidad-controller
+      operationId: publicidadActualizar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicidadDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PublicidadDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - publicidad-controller
+      operationId: publicidadEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /reportes:
+    get:
+      tags:
+      - reporte-controller
+      operationId: reporteObtenerTodos
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReporteDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+      - reporte-controller
+      operationId: reporteCrear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReporteDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ReporteDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /reportes/estado/{estado}:
+    get:
+      tags:
+      - reporte-controller
+      operationId: reporteObtenerPorEstado
+      parameters:
+      - name: estado
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReporteDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /reportes/sector/{sector}:
+    get:
+      tags:
+      - reporte-controller
+      operationId: reporteObtenerPorSector
+      parameters:
+      - name: sector
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReporteDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /reportes/{id}:
+    get:
+      tags:
+      - reporte-controller
+      operationId: reporteObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ReporteDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /reportes/{id}/resolver:
+    put:
+      tags:
+      - reporte-controller
+      operationId: reporteResolver
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: moderadorId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ReporteDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /suscripciones:
+    get:
+      tags:
+      - suscripcion-controller
+      operationId: suscripcionObtenerTodas
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SuscripcionDTO'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+      - suscripcion-controller
+      operationId: suscripcionCrear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuscripcionDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SuscripcionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /suscripciones/cancelar/{id}:
+    put:
+      tags:
+      - suscripcion-controller
+      operationId: suscripcionCancelar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SuscripcionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /suscripciones/usuario/{usuarioId}:
+    get:
+      tags:
+      - suscripcion-controller
+      operationId: suscripcionObtenerPorUsuario
+      parameters:
+      - name: usuarioId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SuscripcionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /suscripciones/{id}:
+    get:
+      tags:
+      - suscripcion-controller
+      operationId: suscripcionObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SuscripcionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - suscripcion-controller
+      operationId: suscripcionEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /trabajadores:
+    get:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorObtenerTodos
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrabajadorDTO'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    post:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorGuardar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrabajadorDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /trabajadores/filtrar:
+    get:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorFiltrar
+      parameters:
+      - name: etiqueta
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sector
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /trabajadores/por-email/estadisticas:
+    get:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorObtenerEstadisticasPorEmail
+      parameters:
+      - name: email
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EstadisticasTrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /trabajadores/{id}:
+    get:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorObtenerPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    put:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorActualizar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrabajadorDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /trabajadores/{id}/estadisticas:
+    get:
+      tags:
+      - trabajador-controller
+      operationId: trabajadorObtenerEstadisticas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EstadisticasTrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /usuarios:
+    get:
+      tags:
+      - usuario-controller
+      operationId: usuarioListarUsuarios
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  required:
+                  - type
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                      - empleador
+                      - trabajador
+                  discriminator:
+                    propertyName: type
+                    mapping:
+                      empleador: '#/components/schemas/EmpleadorDTO'
+                      trabajador: '#/components/schemas/TrabajadorDTO'
+                  oneOf:
+                  - $ref: '#/components/schemas/EmpleadorDTO'
+                  - $ref: '#/components/schemas/TrabajadorDTO'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /usuarios/{id}:
+    get:
+      tags:
+      - usuario-controller
+      operationId: usuarioObtenerPerfil
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/EmpleadorDTO'
+                - $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - usuario-controller
+      operationId: usuarioActualizarPerfil
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required:
+              - type
+              properties:
+                type:
+                  type: string
+                  enum:
+                  - empleador
+                  - trabajador
+              discriminator:
+                propertyName: type
+                mapping:
+                  empleador: '#/components/schemas/EmpleadorDTO'
+                  trabajador: '#/components/schemas/TrabajadorDTO'
+              oneOf:
+              - $ref: '#/components/schemas/EmpleadorDTO'
+              - $ref: '#/components/schemas/TrabajadorDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/EmpleadorDTO'
+                - $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - usuario-controller
+      operationId: usuarioEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /usuarios/{id}/deshabilitar:
+    put:
+      tags:
+      - usuario-controller
+      operationId: usuarioDeshabilitar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/EmpleadorDTO'
+                - $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /usuarios/{id}/habilitar:
+    put:
+      tags:
+      - usuario-controller
+      operationId: usuarioHabilitar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/EmpleadorDTO'
+                - $ref: '#/components/schemas/TrabajadorDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /valoraciones:
+    post:
+      tags:
+      - valoracion-controller
+      operationId: valoracionCrear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValoracionDTO'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ValoracionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+  /valoraciones/autor/{autorId}:
+    get:
+      tags:
+      - valoracion-controller
+      operationId: valoracionObtenerPorAutor
+      parameters:
+      - name: autorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ValoracionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /valoraciones/trabajador/{trabajadorId}:
+    get:
+      tags:
+      - valoracion-controller
+      operationId: valoracionObtenerPorTrabajador
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ValoracionDTO'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /valoraciones/trabajador/{trabajadorId}/promedio:
+    get:
+      tags:
+      - valoracion-controller
+      operationId: valoracionObtenerPromedioPorTrabajador
+      parameters:
+      - name: trabajadorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: number
+                format: double
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+  /valoraciones/{id}:
+    delete:
+      tags:
+      - valoracion-controller
+      operationId: valoracionEliminar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+components:
+  schemas:
+    AdministradorDTO:
+      required:
+      - email
+      - nivelAcceso
+      - nombre
+      - telefono
+      type: object
+      properties:
+        email:
+          maxLength: 150
+          minLength: 0
+          type: string
+        habilitado:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        nivelAcceso:
+          type: string
+        nombre:
+          maxLength: 100
+          minLength: 0
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        telefono:
+          maxLength: 20
+          minLength: 0
+          type: string
+    AuthRequestDTO:
+      required:
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+    AuthResponseDTO:
+      type: object
+      properties:
+        email:
+          type: string
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        token:
+          type: string
+        verificacionEmailToken:
+          type: string
+    CandidatoMatchingDTO:
+      type: object
+      properties:
+        dentroDelRadio:
+          type: boolean
+        disponibilidadCoincidente:
+          type: boolean
+        disponibilidadDeclarada:
+          type: boolean
+        distanciaKm:
+          type: number
+          format: double
+        especialidadesCoincidentes:
+          type: array
+          items:
+            type: string
+        horarioRequerido:
+          type: boolean
+        nombre:
+          type: string
+        puntuacion:
+          type: integer
+          format: int32
+        sector:
+          type: string
+        trabajadorId:
+          type: integer
+          format: int64
+    ChangePasswordDTO:
+      required:
+      - currentPassword
+      - email
+      - newPassword
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        email:
+          type: string
+        newPassword:
+          maxLength: 2147483647
+          minLength: 8
+          type: string
+    ComunicadoDTO:
+      required:
+      - contenido
+      - emisor
+      - titulo
+      type: object
+      properties:
+        alcance:
+          type: string
+        contenido:
+          type: string
+        emisor:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        fechaEmision:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        titulo:
+          maxLength: 150
+          minLength: 0
+          type: string
+    ContactoEmpleadorDTO:
+      type: object
+      properties:
+        email:
+          type: string
+        nombre:
+          type: string
+        telefono:
+          type: string
+    ContratoDTO:
+      type: object
+      properties:
+        empleador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        estado:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+        id:
+          type: integer
+          format: int64
+        oportunidad:
+          $ref: '#/components/schemas/OportunidadLaboralResumenDTO'
+        remuneracionPretendida:
+          type: number
+          format: double
+        trabajador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+    DashboardMetricsDTO:
+      type: object
+      properties:
+        dineroComunidad:
+          type: string
+        metricAvg:
+          type: string
+        metricContratos:
+          type: integer
+          format: int64
+        metricTrabajadores:
+          type: integer
+          format: int64
+        postulacionesPorEstado:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        tendencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/TendenciaDTO'
+        totalIngresos:
+          type: string
+        trabajosCompletados:
+          type: integer
+          format: int64
+        usuariosActivos:
+          type: integer
+          format: int64
+        usuariosInactivos:
+          type: integer
+          format: int64
+    DonacionDTO:
+      required:
+      - monto
+      - usuario
+      type: object
+      properties:
+        asuntoTransferencia:
+          type: string
+        banco:
+          type: string
+        estado:
+          pattern: PENDIENTE|VERIFICADO|RECHAZADO
+          type: string
+        fechaDonacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        mecanismoPago:
+          type: string
+        moneda:
+          type: string
+        monto:
+          minimum: 0.01
+          exclusiveMinimum: false
+          type: number
+        tipoTransferencia:
+          type: string
+        usuario:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+    EmpleadorDTO:
+      required:
+      - email
+      - nombre
+      - telefono
+      type: object
+      allOf:
+      - $ref: '#/components/schemas/UsuarioDTO'
+      - type: object
+        properties:
+          oportunidades:
+            type: array
+            items:
+              $ref: '#/components/schemas/OportunidadLaboralResumenDTO'
+          perfilEmpresarial:
+            $ref: '#/components/schemas/PerfilEmpresarialDTO'
+    EmpresaAdminDTO:
+      type: object
+      properties:
+        empleador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        id:
+          type: integer
+          format: int64
+        perfil:
+          $ref: '#/components/schemas/PerfilEmpresarialDTO'
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+        message:
+          type: string
+        path:
+          type: string
+        status:
+          type: integer
+          format: int32
+        timestamp:
+          type: string
+          format: date-time
+    EstadisticasTrabajadorDTO:
+      type: object
+      properties:
+        email:
+          type: string
+        id:
+          type: integer
+          format: int64
+        ingresosDisponibles:
+          type: boolean
+        ingresosTotales:
+          type: number
+        ingresosUltimos3Meses:
+          type: number
+        nivelRecomendacion:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+        ofertasPublicadas:
+          type: integer
+          format: int32
+        perfilCompleto:
+          type: boolean
+        postulacionesCompletadas:
+          type: integer
+          format: int32
+        postulacionesEnviadas:
+          type: integer
+          format: int32
+        postulacionesSeleccionadas:
+          type: integer
+          format: int32
+        promedioValoraciones:
+          type: number
+        suscripcionActiva:
+          type: boolean
+        ultimoLogin:
+          type: string
+        valoracionesCount:
+          type: integer
+          format: int32
+    EtiquetaDTO:
+      required:
+      - nombre
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nombre:
+          maxLength: 50
+          minLength: 0
+          type: string
+    FavoritoDTO:
+      required:
+      - empleador
+      - trabajador
+      type: object
+      properties:
+        empleador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        fechaGuardado:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        trabajador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+    FiltrosOportunidadesDTO:
+      type: object
+      properties:
+        etiquetas:
+          type: array
+          items:
+            type: string
+        filtro:
+          type: string
+        modalidad:
+          type: string
+        sector:
+          type: string
+        soloDestacadas:
+          type: boolean
+        ubicacion:
+          type: string
+    ForgotPasswordRequestDTO:
+      required:
+      - email
+      type: object
+      properties:
+        email:
+          type: string
+    HorarioDisponibilidadDTO:
+      required:
+      - diaSemana
+      - horaFin
+      - horaInicio
+      type: object
+      properties:
+        diaSemana:
+          pattern: LUNES|MARTES|MIERCOLES|JUEVES|VIERNES|SABADO|DOMINGO
+          type: string
+        horaFin:
+          $ref: '#/components/schemas/LocalTime'
+        horaInicio:
+          $ref: '#/components/schemas/LocalTime'
+        id:
+          type: integer
+          format: int64
+    IdentidadDTO:
+      type: object
+      properties:
+        email:
+          type: string
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+    LocalTime:
+      type: object
+      properties:
+        hour:
+          type: integer
+          format: int32
+        minute:
+          type: integer
+          format: int32
+        nano:
+          type: integer
+          format: int32
+        second:
+          type: integer
+          format: int32
+    NotificacionDTO:
+      required:
+      - destinatario
+      - mensaje
+      - titulo
+      type: object
+      properties:
+        destinatario:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        leida:
+          type: boolean
+        mensaje:
+          type: string
+        referenciaId:
+          type: integer
+          format: int64
+        tipo:
+          pattern: POSTULACION_RECIBIDA|POSTULACION_ESTADO|SISTEMA
+          type: string
+        titulo:
+          maxLength: 150
+          minLength: 0
+          type: string
+    OportunidadLaboralDTO:
+      required:
+      - autor
+      - contenido
+      - titulo
+      type: object
+      properties:
+        activa:
+          type: boolean
+        autor:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        categoria:
+          $ref: '#/components/schemas/EtiquetaDTO'
+        contenido:
+          type: string
+        destacada:
+          type: boolean
+        diaSemanaRequerido:
+          pattern: LUNES|MARTES|MIERCOLES|JUEVES|VIERNES|SABADO|DOMINGO
+          type: string
+        etiquetas:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EtiquetaDTO'
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        horaFinRequerida:
+          $ref: '#/components/schemas/LocalTime'
+        horaInicioRequerida:
+          $ref: '#/components/schemas/LocalTime'
+        horarioRequeridoValido:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        latitud:
+          maximum: 90.0
+          exclusiveMaximum: false
+          minimum: -90.0
+          exclusiveMinimum: false
+          type: number
+          format: double
+        longitud:
+          maximum: 180.0
+          exclusiveMaximum: false
+          minimum: -180.0
+          exclusiveMinimum: false
+          type: number
+          format: double
+        modalidad:
+          maxLength: 50
+          minLength: 0
+          pattern: PRESENCIAL|REMOTO|HIBRIDO
+          type: string
+        parCoordenadasValido:
+          type: boolean
+        postulaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostulacionResumenDTO'
+        postulacionesCount:
+          type: integer
+          format: int32
+        rangoSalarial:
+          maxLength: 100
+          minLength: 0
+          type: string
+        titulo:
+          maxLength: 150
+          minLength: 0
+          type: string
+        ubicacion:
+          maxLength: 100
+          minLength: 0
+          type: string
+    OportunidadLaboralResumenDTO:
+      type: object
+      properties:
+        activa:
+          type: boolean
+        contenido:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        modalidad:
+          type: string
+        rangoSalarial:
+          type: string
+        titulo:
+          type: string
+        ubicacion:
+          type: string
+    PaginaDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            type: object
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOComunicadoDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComunicadoDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTODonacionDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/DonacionDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOEmpresaAdminDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmpresaAdminDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOOportunidadLaboralDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/OportunidadLaboralDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOPostulacionDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostulacionDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOPublicacionForoDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicacionForoDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOPublicidadDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicidadDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOReporteDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReporteDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOSuscripcionDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuscripcionDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PaginaDTOValoracionDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValoracionDTO'
+        page:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PerfilEmpresarialDTO:
+      required:
+      - nombreEmpresa
+      type: object
+      properties:
+        cuit:
+          maxLength: 20
+          minLength: 0
+          type: string
+        descripcion:
+          type: string
+        empleador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        id:
+          type: integer
+          format: int64
+        nombreEmpresa:
+          maxLength: 100
+          minLength: 0
+          type: string
+        sitioWeb:
+          maxLength: 150
+          minLength: 0
+          type: string
+        supervisadoPor:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        urlLogo:
+          maxLength: 255
+          minLength: 0
+          type: string
+        verificado:
+          type: boolean
+    PortafolioItemDTO:
+      required:
+      - titulo
+      type: object
+      properties:
+        descripcion:
+          type: string
+        id:
+          type: integer
+          format: int64
+        titulo:
+          maxLength: 120
+          minLength: 0
+          type: string
+        urlArchivo:
+          type: string
+    PostulacionDTO:
+      required:
+      - autor
+      - contenido
+      - oportunidadLaboral
+      - titulo
+      type: object
+      properties:
+        autor:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        contenido:
+          type: string
+        estado:
+          pattern: PENDIENTE|SELECCIONADA|RECHAZADA|COMPLETADA|RETIRADA
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        oportunidadLaboral:
+          $ref: '#/components/schemas/OportunidadLaboralResumenDTO'
+        remuneracionPretendida:
+          type: number
+          format: double
+        titulo:
+          maxLength: 150
+          minLength: 0
+          type: string
+    PostulacionResumenDTO:
+      type: object
+      properties:
+        autor:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        estado:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        remuneracionPretendida:
+          type: number
+          format: double
+        titulo:
+          type: string
+    PreferenciaNotificacionDTO:
+      type: object
+      properties:
+        alertasNuevasOfertas:
+          type: boolean
+        alertasNuevasPostulaciones:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        notificarEmail:
+          type: boolean
+        notificarPush:
+          type: boolean
+    PublicacionForoDTO:
+      required:
+      - autor
+      - contenido
+      - titulo
+      type: object
+      properties:
+        autor:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        contenido:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        sector:
+          maxLength: 100
+          minLength: 0
+          type: string
+        titulo:
+          maxLength: 150
+          minLength: 0
+          type: string
+    PublicidadDTO:
+      required:
+      - anunciante
+      - fechaFin
+      - fechaInicio
+      - titulo
+      type: object
+      properties:
+        activa:
+          type: boolean
+        anunciante:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        contenido:
+          type: string
+        fechaFin:
+          type: string
+          format: date
+        fechaInicio:
+          type: string
+          format: date
+        id:
+          type: integer
+          format: int64
+        titulo:
+          maxLength: 120
+          minLength: 0
+          type: string
+        urlDestino:
+          type: string
+        urlImagen:
+          type: string
+    RegisterRequestDTO:
+      required:
+      - email
+      - nombre
+      - password
+      - telefono
+      type: object
+      properties:
+        email:
+          maxLength: 150
+          minLength: 0
+          type: string
+        nombre:
+          maxLength: 100
+          minLength: 0
+          type: string
+        password:
+          maxLength: 2147483647
+          minLength: 8
+          type: string
+        rol:
+          pattern: TRABAJADOR|EMPLEADOR
+          type: string
+        telefono:
+          maxLength: 20
+          minLength: 0
+          type: string
+    ReporteDTO:
+      required:
+      - descripcion
+      - motivo
+      - reportante
+      type: object
+      properties:
+        descripcion:
+          type: string
+        estado:
+          pattern: PENDIENTE|EN_REVISION|RESUELTO|DESCARTADO
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        moderador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        motivo:
+          type: string
+        reportado:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        reportante:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        sector:
+          maxLength: 100
+          minLength: 0
+          type: string
+    ResetPasswordRequestDTO:
+      required:
+      - newPassword
+      - token
+      type: object
+      properties:
+        newPassword:
+          maxLength: 2147483647
+          minLength: 8
+          type: string
+        token:
+          type: string
+    SuscripcionDTO:
+      required:
+      - fechaInicio
+      - nivel
+      - usuario
+      type: object
+      properties:
+        activa:
+          type: boolean
+        fechaFin:
+          type: string
+          format: date
+        fechaInicio:
+          type: string
+          format: date
+        id:
+          type: integer
+          format: int64
+        nivel:
+          pattern: BASICO|PRO
+          type: string
+        usuario:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        vigente:
+          type: boolean
+    TendenciaDTO:
+      type: object
+      properties:
+        cantidad:
+          type: integer
+          format: int64
+        colorClass:
+          type: string
+        nombre:
+          type: string
+        porcentaje:
+          type: integer
+          format: int32
+    TrabajadorDTO:
+      required:
+      - email
+      - nombre
+      - telefono
+      type: object
+      allOf:
+      - $ref: '#/components/schemas/UsuarioDTO'
+      - type: object
+        properties:
+          biografia:
+            type: string
+          certificados:
+            type: string
+          especialidades:
+            uniqueItems: true
+            type: array
+            items:
+              $ref: '#/components/schemas/EtiquetaDTO'
+          fotografia:
+            type: string
+          horarios:
+            type: array
+            items:
+              $ref: '#/components/schemas/HorarioDisponibilidadDTO'
+          latitud:
+            maximum: 90.0
+            exclusiveMaximum: false
+            minimum: -90.0
+            exclusiveMinimum: false
+            type: number
+            format: double
+          longitud:
+            maximum: 180.0
+            exclusiveMaximum: false
+            minimum: -180.0
+            exclusiveMinimum: false
+            type: number
+            format: double
+          parCoordenadasValido:
+            type: boolean
+          portafolioItems:
+            type: array
+            items:
+              $ref: '#/components/schemas/PortafolioItemDTO'
+          postulaciones:
+            type: array
+            items:
+              $ref: '#/components/schemas/PostulacionResumenDTO'
+          preferenciaNotificacion:
+            $ref: '#/components/schemas/PreferenciaNotificacionDTO'
+          sector:
+            type: string
+    UsuarioDTO:
+      required:
+      - email
+      - nombre
+      - telefono
+      type: object
+      properties:
+        email:
+          maxLength: 150
+          minLength: 0
+          type: string
+        habilitado:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        nombre:
+          maxLength: 100
+          minLength: 0
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        telefono:
+          maxLength: 20
+          minLength: 0
+          type: string
+    UsuarioResumenDTO:
+      type: object
+      properties:
+        email:
+          type: string
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+    ValoracionDTO:
+      required:
+      - autor
+      - puntuacion
+      - trabajador
+      type: object
+      properties:
+        autor:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+        comentario:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        id:
+          type: integer
+          format: int64
+        puntuacion:
+          maximum: 5
+          minimum: 1
+          type: integer
+          format: int32
+        trabajador:
+          $ref: '#/components/schemas/UsuarioResumenDTO'
+  responses:
+    BadRequest:
+      description: "Petición inválida: validación de campos (detalle en `errors`),\
+        \ cuerpo JSON mal formado, parámetro requerido ausente o regla de negocio\
+        \ violada."
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Recurso duplicado o violación de integridad de datos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Autenticado sin el rol requerido o sin ser titular del recurso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalServerError:
+      description: Error inesperado; el mensaje es genérico.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    MethodNotAllowed:
+      description: Método HTTP no soportado por la ruta (header `Allow`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: No existe el recurso solicitado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: "Sin token, token inválido, vencido o revocado. El rechazo del\
+        \ filtro de seguridad puede llegar sin cuerpo."
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  securitySchemes:
+    bearer-jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
