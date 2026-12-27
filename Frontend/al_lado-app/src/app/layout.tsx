@@ -1,4 +1,6 @@
 import './globals.css';
+import { preconnect } from 'react-dom';
+import { apiOrigin } from '@/lib/apiOrigin';
 import { Navbar } from '@/components/layout/Navbar';
 import { Providers } from './providers';
 
@@ -12,6 +14,10 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // AL-FE-011 (#100): la home pide datos a la API apenas hidrata; abrir la conexión
+  // (DNS + TCP + TLS) desde el <head> ahorra ese viaje. axios no manda cookies, así
+  // que la conexión va al pool CORS anónimo.
+  preconnect(apiOrigin(), { crossOrigin: 'anonymous' });
   return (
     <html lang="es">
       <body className="min-h-screen flex flex-col bg-[#0b0b0c] text-zinc-100">

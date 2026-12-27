@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { apiOrigin } from './src/lib/apiOrigin';
 
 /**
  * Cabeceras de seguridad del frontend web (AL-SEC-011).
@@ -14,22 +15,6 @@ import type { NextConfig } from 'next';
  */
 
 const isDev = process.env.NODE_ENV !== 'production';
-
-/**
- * Origen de la API para `connect-src`.
- *
- * axios usa `NEXT_PUBLIC_API_URL` (ver `src/lib/api.ts`), así que el navegador
- * necesita ese origen permitido. Si la variable falta o no es una URL válida se
- * cae al valor por defecto de la app.
- */
-function apiOrigin(): string {
-  const value = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
-  try {
-    return new URL(value).origin;
-  } catch {
-    return 'http://localhost:8080';
-  }
-}
 
 /**
  * La CSP se arma una sola vez al arrancar (build en producción, start del dev
