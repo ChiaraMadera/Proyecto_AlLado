@@ -31,10 +31,16 @@ export const usuariosService = {
 
   async actualizar(id: number, dto: Partial<UsuarioAdminDTO>): Promise<UsuarioAdminDTO> {
     // PUT exige DTO completo (nombre/email/telefono @NotBlank) y el discriminador
-    // `type` (issue #108): se fusiona con el actual. El `type` sale siempre del perfil
-    // guardado: el backend rechaza uno distinto y el rol no se cambia por aquí.
+    // `type` (issue #108): se fusiona con el actual. El `type` sale del perfil
+    // guardado; un dto.type distinto se rechaza antes del PUT (el rol no se cambia por
+    // aquí y el backend también lo rechazaría con 400).
     const { data: actual } = await api.get<UsuarioAdminDTO>(`/usuarios/${id}`);
     const type = tipoDePerfil(actual);
+    if (dto.type !== undefined && dto.type !== type) {
+      throw new Error(
+        `No se puede cambiar el tipo de usuario: el perfil es '${type}' y se pidio '${dto.type}'.`,
+      );
+    }
     const { data } = await api.put<UsuarioAdminDTO>(`/usuarios/${id}`, { ...actual, ...dto, type });
     return data;
   },

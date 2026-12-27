@@ -177,6 +177,30 @@ class UsuarioServiceImplTest {
         verify(empleadorService, never()).guardar(any());
     }
 
+    /**
+     * #108 R3-002: GET /usuarios solo lista trabajadores y empleadores; nunca consulta
+     * {@code usuarioRepository} (que incluiría administradores), así que la lista nunca
+     * lleva un AdministradorDTO sin nombre de tipo registrado.
+     */
+    @Test
+    void obtenerTodos_listaSoloTrabajadoresYEmpleadores() {
+        com.al_lado.al_lado_project.entity.usuario.Empleador empleador =
+                new com.al_lado.al_lado_project.entity.usuario.Empleador("Emp", "emp@test.com", "x");
+        empleador.setId(2L);
+        EmpleadorDTO empleadorDTO = new EmpleadorDTO();
+        when(trabajadorRepository.findAll()).thenReturn(List.of(usuario));
+        when(empleadorRepository.findAll()).thenReturn(List.of(empleador));
+        when(empleadorMapper.toDTO(empleador)).thenReturn(empleadorDTO);
+
+        List<UsuarioDTO> resultado = service.obtenerTodos();
+
+        assertEquals(2, resultado.size());
+        assertInstanceOf(TrabajadorDTO.class, resultado.get(0));
+        assertSame(empleadorDTO, resultado.get(1));
+        assertTrue(resultado.stream().noneMatch(AdministradorDTO.class::isInstance));
+        verifyNoInteractions(usuarioRepository);
+    }
+
     @Test
     void obtenerPorId_deberiaRetornarUsuarioCuandoExiste() {
         // Dado

@@ -49,14 +49,24 @@ describe('usuariosService.actualizar', () => {
     );
   });
 
-  it('usa el type del perfil guardado: el dto no puede cambiar el rol', async () => {
+  it('usa el type del perfil guardado y acepta un dto.type igual', async () => {
     getApi.get.mockResolvedValue({ data: { ...base, type: 'empleador' } });
 
     await usuariosService.actualizar(3, {});
     expect(getApi.put).toHaveBeenLastCalledWith('/usuarios/3', expect.objectContaining({ type: 'empleador' }));
 
-    await usuariosService.actualizar(3, { type: 'trabajador' });
+    await usuariosService.actualizar(3, { type: 'empleador' });
     expect(getApi.put).toHaveBeenLastCalledWith('/usuarios/3', expect.objectContaining({ type: 'empleador' }));
+    expect(getApi.put).toHaveBeenCalledTimes(2);
+  });
+
+  it('rechaza un dto.type distinto del perfil guardado sin enviar el PUT', async () => {
+    getApi.get.mockResolvedValue({ data: { ...base, especialidades: [] } });
+
+    await expect(usuariosService.actualizar(3, { type: 'empleador' })).rejects.toThrow(
+      "No se puede cambiar el tipo de usuario: el perfil es 'trabajador' y se pidio 'empleador'.",
+    );
+    expect(getApi.put).not.toHaveBeenCalled();
   });
 
   it('rechaza editar un administrador por /usuarios sin enviar el PUT', async () => {

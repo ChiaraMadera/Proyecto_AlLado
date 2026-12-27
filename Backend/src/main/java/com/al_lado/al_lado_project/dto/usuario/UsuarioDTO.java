@@ -21,8 +21,11 @@ import lombok.Data;
  * {@link UsuarioSinTipoDTO}, que la validación rechaza con 400. El servicio, además,
  * exige que coincida con el tipo del usuario guardado (el rol no cambia por aquí).
  * En la salida solo aparece cuando la respuesta es una colección de
- * {@code UsuarioDTO} ({@code GET /usuarios}); los objetos sueltos se escriben con
- * su clase concreta, que no lleva discriminador.</p>
+ * {@code UsuarioDTO}: {@code GET /usuarios} emite {@code "type"} en cada elemento
+ * (decisión aceptada y documentada); los objetos sueltos, incluido
+ * {@code GET /usuarios/{id}}, se escriben con su clase concreta, sin discriminador.
+ * Esa lista solo contiene trabajadores y empleadores (el servicio no consulta
+ * administradores), así que nunca aparece un {@code type} sin nombre registrado.</p>
  *
  * <p>Cada subtipo concreto anula el tipado con {@code @JsonTypeInfo(use = NONE)}:
  * así los endpoints que declaran el subtipo ({@code /trabajadores},
