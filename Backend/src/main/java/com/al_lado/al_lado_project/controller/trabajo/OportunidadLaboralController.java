@@ -224,8 +224,8 @@ public class OportunidadLaboralController {
         return ResponseEntity.ok(PaginaDTO.from(resultado));
     }
 
-    @Operation(summary = "Propuestas PRO para un trabajador", description = "Exige rol TRABAJADOR y ser el titular "
-            + "(`trabajadorId` propio) o ADMIN, con suscripción PRO vigente. Devuelve las ofertas activas con al menos "
+    @Operation(summary = "Propuestas PRO para un trabajador", description = "Exige rol TRABAJADOR y que `trabajadorId` "
+            + "sea el propio (ADMIN no tiene acceso), con suscripción PRO vigente. Devuelve las ofertas activas con al menos "
             + "una etiqueta entre las especialidades del trabajador, destacadas primero; sin especialidades devuelve "
             + "una lista vacía.")
     @ApiResponse(responseCode = "200", description = "Ofertas compatibles (puede ser vacía)")

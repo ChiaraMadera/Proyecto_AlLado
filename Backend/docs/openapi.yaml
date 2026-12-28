@@ -2360,10 +2360,10 @@ paths:
       tags:
       - Oportunidades laborales
       summary: Propuestas PRO para un trabajador
-      description: "Exige rol TRABAJADOR y ser el titular (`trabajadorId` propio)\
-        \ o ADMIN, con suscripción PRO vigente. Devuelve las ofertas activas con al\
-        \ menos una etiqueta entre las especialidades del trabajador, destacadas primero;\
-        \ sin especialidades devuelve una lista vacía."
+      description: "Exige rol TRABAJADOR y que `trabajadorId` sea el propio (ADMIN\
+        \ no tiene acceso), con suscripción PRO vigente. Devuelve las ofertas activas\
+        \ con al menos una etiqueta entre las especialidades del trabajador, destacadas\
+        \ primero; sin especialidades devuelve una lista vacía."
       operationId: oportunidadLaboralPropuestasPro
       parameters:
       - name: trabajadorId
