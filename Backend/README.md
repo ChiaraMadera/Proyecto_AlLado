@@ -170,7 +170,10 @@ Sin PRO → `400` con mensaje que indica el plan requerido.
 `rol`: `TRABAJADOR|EMPLEADOR` · `nivel`: `BASICO|PRO` · `modalidad`: `PRESENCIAL|REMOTO|HIBRIDO` · `diaSemana`: `LUNES..DOMINGO` · postulación: `PENDIENTE|SELECCIONADA|RECHAZADA|COMPLETADA|RETIRADA` · reporte: `PENDIENTE|EN_REVISION|RESUELTO|DESCARTADO` · donación: `PENDIENTE|VERIFICADO|RECHAZADO`. Las fechas generadas por servidor (`fechaCreacion`, `fechaEmision`, `fechaDonacion`, `fechaGuardado`) son `READ_ONLY`: si se envían, se ignoran.
 
 ### Swagger / OpenAPI
-- `/swagger-ui.html`, `/v3/api-docs` (detalle `@Operation` por controller: pendiente, #66).
+- `/swagger-ui.html`, `/v3/api-docs`. Documentados con `@Tag`/`@Operation` (resumen, quién puede
+  llamar, parámetros, respuesta y errores propios) los controladores del flujo principal: `Auth`,
+  `OportunidadLaboral`, `Postulacion`, `Usuario`, `Trabajador` y `Empleador`
+  (`OpenApiFlujoPrincipalTest` lo verifica). Resto de los controladores: pendiente (#66).
 - **Contrato versionado:** [`docs/openapi.yaml`](docs/openapi.yaml), exportado de springdoc.
   Seguridad (`security: []` = público, según `SecurityConfig`) y errores comunes
   (`components.responses` con `ErrorResponse`) se agregan en `config/OpenApiContratoGlobal`.
