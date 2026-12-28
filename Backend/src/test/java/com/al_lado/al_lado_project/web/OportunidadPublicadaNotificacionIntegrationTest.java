@@ -1,7 +1,11 @@
 package com.al_lado.al_lado_project.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -17,9 +21,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -38,6 +44,7 @@ import com.al_lado.al_lado_project.repository.trabajo.EtiquetaRepository;
 import com.al_lado.al_lado_project.repository.trabajo.OportunidadLaboralRepository;
 import com.al_lado.al_lado_project.repository.usuario.EmpleadorRepository;
 import com.al_lado.al_lado_project.repository.usuario.TrabajadorRepository;
+import com.al_lado.al_lado_project.service.trabajo.AvisoNuevaOportunidadService;
 import com.al_lado.al_lado_project.service.trabajo.OportunidadLaboralService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -53,6 +60,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+// Base H2 propia: las clases @DataJpaTest con @DirtiesContext borran el esquema
+// compartido (al_lado_test, create-drop) y esta clase hace commits reales.
+@TestPropertySource(properties =
+        "spring.datasource.url=jdbc:h2:mem:al_lado_notif_it;DB_CLOSE_DELAY=-1;MODE=PostgreSQL")
 class OportunidadPublicadaNotificacionIntegrationTest {
 
     @Autowired private MockMvc mockMvc;
@@ -64,6 +75,8 @@ class OportunidadPublicadaNotificacionIntegrationTest {
     @Autowired private EtiquetaRepository etiquetaRepository;
     @Autowired private OportunidadLaboralRepository oportunidadRepository;
     @Autowired private NotificacionRepository notificacionRepository;
+    /** Espía del servicio real: permite comprobar que tras un rollback ni se intenta avisar. */
+    @SpyBean private AvisoNuevaOportunidadService avisoService;
 
     private TransactionTemplate tx;
     private String sufijo;
@@ -230,29 +243,116 @@ class OportunidadPublicadaNotificacionIntegrationTest {
                 .isEmpty();
     }
 
-    @Test
-    void altaRevertidaTrasGuardar_noAvisaANadie() {
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
-                empleador, null, empleador.getAuthorities()));
+    private OportunidadLaboralDTO dtoActivo(String titulo) {
         OportunidadLaboralDTO dto = new OportunidadLaboralDTO();
-        dto.setTitulo("Arreglo de cañería");
+        dto.setTitulo(titulo);
         dto.setContenido("Pérdida en la cocina");
+        dto.setActiva(true);
         UsuarioResumenDTO autor = new UsuarioResumenDTO();
         autor.setId(empleador.getId());
         dto.setAutor(autor);
         EtiquetaDTO etiqueta = new EtiquetaDTO();
         etiqueta.setId(plomeria.getId());
         dto.setEtiquetas(new java.util.HashSet<>(List.of(etiqueta)));
+        return dto;
+    }
 
-        List<Long> creadas = new ArrayList<>();
+    @Test
+    void altaRevertidaTrasGuardar_noAvisaANadie_yLaMismaAltaConfirmadaSi() {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                empleador, null, empleador.getAuthorities()));
+
+        List<Long> revertidas = new ArrayList<>();
         tx.executeWithoutResult(s -> {
-            creadas.add(oportunidadService.guardar(dto).getId());
+            revertidas.add(oportunidadService.guardar(dtoActivo("Arreglo de cañería")).getId());
             s.setRollbackOnly();
         });
 
-        assertThat(creadas).hasSize(1).doesNotContainNull();
-        assertThat(oportunidadRepository.findById(creadas.get(0))).isEmpty();
+        assertThat(revertidas).hasSize(1).doesNotContainNull();
+        assertThat(oportunidadRepository.findById(revertidas.get(0))).isEmpty();
+        // AFTER_COMMIT: con rollback el listener no llega a pedir los avisos.
+        verify(avisoService, never()).avisarTrabajadoresCompatibles(any());
         assertThat(avisos(ana)).isEmpty();
         assertThat(avisos(eva)).isEmpty();
+
+        // Contraparte confirmada: el mismo alta dentro de una transacción que sí
+        // hace commit avisa, así que lo que evita el aviso es sólo el rollback.
+        Long confirmada = tx.execute(s -> oportunidadService.guardar(dtoActivo("Arreglo de cañería")).getId());
+
+        verify(avisoService).avisarTrabajadoresCompatibles(confirmada);
+        assertThat(avisos(ana)).extracting(Notificacion::getReferenciaId).containsExactly(confirmada);
+        assertThat(avisos(eva)).extracting(Notificacion::getReferenciaId).containsExactly(confirmada);
+    }
+
+    @Test
+    void tituloDeLongitudMaxima_creaTodosLosAvisosConElTituloCompleto() throws Exception {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                empleador, null, empleador.getAuthorities()));
+        String titulo = "Ñ".repeat(150);
+
+        Long id = tx.execute(s -> oportunidadService.guardar(dtoActivo(titulo)).getId());
+
+        for (Trabajador compatible : List.of(ana, eva, fran)) {
+            assertThat(avisos(compatible)).singleElement().satisfies(aviso -> {
+                assertThat(aviso.getReferenciaId()).isEqualTo(id);
+                assertThat(aviso.getMensaje())
+                        .isEqualTo("Se publicó \"" + titulo + "\", que coincide con tus especialidades.");
+            });
+        }
+    }
+
+    @Test
+    void trabajadorConVariasEspecialidadesCoincidentes_recibeUnSoloAviso() throws Exception {
+        Trabajador[] gina = new Trabajador[1];
+        tx.executeWithoutResult(s -> {
+            Trabajador t = new Trabajador("gina", correo("gina"), "x");
+            t.addEspecialidad(plomeria);
+            t.addEspecialidad(jardineria);
+            gina[0] = trabajadorRepository.save(t);
+        });
+        try {
+            String r = mockMvc.perform(post("/oportunidades").with(comoEmpleador())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(cuerpo(plomeria.getId(), jardineria.getId())))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+            Long id = objectMapper.readTree(r).get("id").asLong();
+
+            assertThat(avisos(gina[0])).hasSize(1);
+            assertThat(avisos(gina[0]).get(0).getReferenciaId()).isEqualTo(id);
+            assertThat(avisos(beto)).hasSize(1);
+            assertThat(avisos(ana)).hasSize(1);
+        } finally {
+            tx.executeWithoutResult(s -> {
+                notificacionRepository.deleteAll(
+                        notificacionRepository.findByDestinatarioIdOrderByFechaCreacionDesc(gina[0].getId()));
+                trabajadorRepository.deleteById(gina[0].getId());
+            });
+        }
+    }
+
+    @Test
+    void cerrarYAltasRechazadasPorCupo_noAvisan() throws Exception {
+        Long id = publicar(plomeria.getId());
+        publicar(plomeria.getId());
+        publicar(plomeria.getId());
+        assertThat(avisos(ana)).hasSize(3);
+
+        int cuartaAlta = mockMvc.perform(post("/oportunidades").with(comoEmpleador())
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo(plomeria.getId(), null)))
+                .andReturn().getResponse().getStatus();
+        assertThat(cuartaAlta).as("alta sobre el cupo del plan básico").isBetween(400, 499);
+        assertThat(avisos(ana)).hasSize(3);
+
+        mockMvc.perform(patch("/oportunidades/" + id + "/cerrar").with(comoEmpleador()))
+                .andExpect(status().isOk());
+        assertThat(avisos(ana)).as("cerrar no avisa").hasSize(3);
+        publicar(plomeria.getId());
+        assertThat(avisos(ana)).hasSize(4);
+
+        int reactivarSobreCupo = mockMvc.perform(put("/oportunidades/" + id).with(comoEmpleador())
+                        .contentType(MediaType.APPLICATION_JSON).content(cuerpo(plomeria.getId(), null)))
+                .andReturn().getResponse().getStatus();
+        assertThat(reactivarSobreCupo).as("reactivar sobre el cupo").isBetween(400, 499);
+        assertThat(avisos(ana)).hasSize(4);
     }
 }
